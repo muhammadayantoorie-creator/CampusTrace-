@@ -2,7 +2,18 @@
 
 > Lost something? Find it before you finish typing.
 
-A university Data Structures & Algorithms project by **Muhammad Ayan**.
+A university **Data Structures and Algorithms (DSA)** project. Selected data structure: **Trie (Prefix Tree)**.
+
+## Team
+
+| Name | Registration Number |
+|---|---|
+| Muhammad Ayan | F25607218 |
+| Waqar Ahmed | F25607259 |
+| Muhammad Dawood | F25607260 |
+| Haris Nawaz | F25607227 |
+
+All four members share equal credit for the project.
 CampusTrace is a campus lost-and-found system whose item names are indexed in a **Trie (prefix tree)**, a non-linear data structure. The Trie gives live autocomplete while a student types.
 
 ## Features
@@ -91,10 +102,6 @@ g++ -std=c++17 -Wall -Wextra -O2 campustrace.cpp -o campustrace
 4. After about a minute the site is live at `https://<your-username>.github.io/campustrace/`.
 
 All paths are relative, so the site works from a sub-path without changes.
-
-## Editing team details
-
-Open `index.html`, find the `TEAM` section, and replace the bracketed placeholders (`[Registration number]`, `[Instructor name]`, …). Also update the title-page table in `docs/report.md`. On the live site the dashed fields can be edited in the browser, but those edits are saved only in that browser.
 
 ## Known limitations
 

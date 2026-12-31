@@ -12,15 +12,15 @@
 
 ## 0:00 – 0:40 · Introduction (slides 1–3)
 
-> “I am Muhammad Ayan. My project is CampusTrace, a smart lost-and-found system for our campus. Today, lost items are posted in WhatsApp groups and written in registers. Messages get buried, and nobody can search them. CampusTrace stores every report in one place and indexes the item names in a **Trie**, a non-linear data structure, so items appear while you are still typing.”
+> “We are Muhammad Ayan, Waqar Ahmed, Muhammad Dawood and Haris Nawaz. Our project is CampusTrace, a smart lost-and-found system for our campus. Today, lost items are posted in WhatsApp groups and written in registers. Messages get buried, and nobody can search them. CampusTrace stores every report in one place and indexes the item names in a **Trie**, a non-linear data structure, so items appear while you are still typing.”
 
 Press **→** through slides 2 and 3.
 
 ## 0:40 – 1:40 · The data structure (slides 4–5)
 
-> “A Trie is a tree where every edge is one character. The root is empty. pen, pencil and pendant share the nodes p, e and n, so the shared beginning is stored once. The node where a word ends is a terminal node. In my project it stores the IDs of all reports with that name, so two pens share one node holding two IDs.”
+> “A Trie is a tree where every edge is one character. The root is empty. pen, pencil and pendant share the nodes p, e and n, so the shared beginning is stored once. The node where a word ends is a terminal node. In our project it stores the IDs of all reports with that name, so two pens share one node holding two IDs.”
 >
-> “I chose a Trie because students type the beginning of a name. A Trie reaches any prefix in O(P) steps, no matter how many reports exist. A hash table cannot do prefix search without scanning everything.”
+> “We chose a Trie because students type the beginning of a name. A Trie reaches any prefix in O(P) steps, no matter how many reports exist. A hash table cannot do prefix search without scanning everything.”
 
 ## 1:40 – 3:40 · Live demonstration (switch to the website)
 
@@ -47,13 +47,13 @@ Scroll to **Demonstration Scenario** and click steps **1 → 6** in order. Point
 
 ## 3:40 – 4:30 · Complexity and performance (slide 10)
 
-> “Insert, search and delete are O(L). Prefix lookup is O(P). Autocomplete is O(P + V + R). I measured real times on 100 to 50,000 generated records with the same benchmark code that runs on the website, using the median of repeated trials. For a specific prefix like ‘red water bottle’, the Trie was about 18 times faster at 50,000 records. For the single letter ‘b’, the linear scan was faster, because the Trie had to visit a huge subtree. So the Trie is not always faster; it is best when the prefix is selective.”
+> “Insert, search and delete are O(L). Prefix lookup is O(P). Autocomplete is O(P + V + R). We measured real times on 100 to 50,000 generated records with the same benchmark code that runs on the website, using the median of repeated trials. For a specific prefix like ‘red water bottle’, the Trie was about 18 times faster at 50,000 records. For the single letter ‘b’, the linear scan was faster, because the Trie had to visit a huge subtree. So the Trie is not always faster; it is best when the prefix is selective.”
 
 (If time allows: in **Benchmark**, type `red water bottle` and click **Run benchmark**.)
 
 ## 4:30 – 5:00 · Limitations and conclusion (slides 11–12)
 
-> “Limitations: Tries use a lot of memory, they cannot correct typos, they only match from the start, and LocalStorage is per device. Future work: a radix tree, fuzzy search with Levenshtein distance, a shared database with university login, and QR-based ownership verification. Thank you. I am happy to answer questions.”
+> “Limitations: Tries use a lot of memory, they cannot correct typos, they only match from the start, and LocalStorage is per device. Future work: a radix tree, fuzzy search with Levenshtein distance, a shared database with university login, and QR-based ownership verification. Thank you. We are happy to answer questions.”
 
 ---
 

@@ -85,7 +85,7 @@ p { margin: 0 0 1em; }
 .brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 700; font-size: 1.15rem; color: var(--ink); text-decoration: none; }
 .brand-mark { width: 30px; height: 30px; }
 .nav-links { display: flex; gap: 2px; margin-left: auto; list-style: none; padding: 0; margin-block: 0; }
-.nav-links a { display: block; padding: 7px 10px; border-radius: 8px; font-size: .86rem; font-weight: 600; color: var(--ink-2); text-decoration: none; }
+.nav-links a { display: block; white-space: nowrap; padding: 7px 8px; border-radius: 8px; font-size: .86rem; font-weight: 600; color: var(--ink-2); text-decoration: none; }
 .nav-links a:hover { color: var(--ink); background: var(--surface-2); }
 .nav-links a.active { color: var(--brand); background: var(--brand-soft); }
 .icon-btn { display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
@@ -94,14 +94,14 @@ p { margin: 0 0 1em; }
 [data-theme="dark"] .i-sun-show, .i-moon-show { display: inline; }
 [data-theme="dark"] .i-moon-show, .i-sun-show { display: none; }
 #nav-toggle { display: none; }
-@media (max-width: 1060px) {
+@media (max-width: 1240px) {
   #nav-toggle { display: inline-grid; }
   .nav-links { position: absolute; top: 64px; left: 0; right: 0; flex-direction: column; background: var(--surface); border-bottom: 1px solid var(--line); padding: 10px 20px 16px; display: none; box-shadow: var(--shadow); }
   .nav.open .nav-links { display: flex; }
   .nav-tools { margin-left: auto; }
 }
 .nav-tools { display: flex; gap: 8px; }
-@media (min-width: 1061px) { .nav-tools { margin-left: 8px; } }
+@media (min-width: 1241px) { .nav-tools { margin-left: 8px; } }
 
 /* ---------- buttons ---------- */
 .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 12px; border: 1px solid transparent; font: 600 .95rem/1.2 var(--font-body); text-decoration: none; cursor: pointer; transition: transform .15s, background .15s, border-color .15s, box-shadow .15s; white-space: nowrap; }
@@ -438,3 +438,22 @@ footer .container { display: flex; flex-wrap: wrap; gap: 14px; justify-content: 
 /* root node keeps its identity in every state */
 #viz-svg .node.is-root .dot, #viz-svg .node.is-root.is-visited .dot, #viz-svg .node.is-root.is-current .dot { fill: var(--brand); stroke: var(--brand-2); }
 #viz-svg .node.is-root.is-current .dot { stroke-width: 4; stroke: var(--amber-bright); }
+
+/* ---------- team ---------- */
+.team-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.team-grid > * { min-width: 0; }
+@media (max-width: 1000px) { .team-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 520px) { .team-grid { grid-template-columns: 1fr; } }
+.member-card { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 30px 20px 26px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); overflow: hidden; transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
+.member-card::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 72px; background: linear-gradient(135deg, var(--brand-soft), transparent); opacity: .9; }
+.member-card:hover { transform: translateY(-4px); border-color: var(--brand-2); box-shadow: var(--shadow-lg); }
+.member-card .avatar { position: relative; width: 84px; height: 84px; border-radius: 26px; display: grid; place-items: center; font: 700 1.7rem/1 var(--font-display); color: #fff; letter-spacing: .02em; box-shadow: 0 12px 28px -12px rgba(43, 26, 120, .6), inset 0 0 0 1px rgba(255,255,255,.18); margin-bottom: 18px; transition: transform .25s ease; }
+.member-card:hover .avatar { transform: scale(1.05) rotate(-3deg); }
+.avatar.g1 { background: linear-gradient(135deg, #6c4cf0, #3b1fa8); }
+.avatar.g2 { background: linear-gradient(135deg, #8b5cf6, #c026d3); }
+.avatar.g3 { background: linear-gradient(135deg, #4f46e5, #0ea5e9); }
+.avatar.g4 { background: linear-gradient(135deg, #7c3aed, #d97706); }
+.member-card h3 { font-size: 1.22rem; margin: 0 0 6px; overflow-wrap: anywhere; }
+.member-card .reg { margin: 0; font: 600 .95rem var(--font-mono); color: var(--brand); background: var(--brand-soft); padding: 5px 12px; border-radius: 999px; }
+.member-card .reg span { font: 700 .66rem var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin-right: 4px; }
+.foot-team { font-size: .8rem; }

@@ -292,7 +292,7 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    initTheme(); initNav(); initReveal(); initTabs(); initArchitecture(); initTeam(); initPresentation();
+    initTheme(); initNav(); initReveal(); initTabs(); initArchitecture(); initPresentation();
     window.CT.viz = window.CT.initVisualizer();
     initDashboard();
     window.CT.initBenchmark();

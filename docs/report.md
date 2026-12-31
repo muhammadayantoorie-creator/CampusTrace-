@@ -6,13 +6,18 @@
 
 | | |
 |---|---|
-| Developer | Muhammad Ayan |
-| Registration No. | [Registration number] |
-| Group members | [Names and registration numbers, if any] |
-| Course | [Course code and title] |
-| Instructor | [Instructor name] |
-| University / Department | [University name], [Department] |
-| Submission date | [Date] |
+| Project | CampusTrace — Smart Lost & Found System |
+| Course | Data Structures and Algorithms (DSA) |
+| Selected data structure | Trie (Prefix Tree) |
+
+**Project team**
+
+| Name | Registration Number |
+|---|---|
+| Muhammad Ayan | F25607218 |
+| Waqar Ahmed | F25607259 |
+| Muhammad Dawood | F25607260 |
+| Haris Nawaz | F25607227 |
 
 ---
 
@@ -242,10 +247,10 @@ All **19 of 19 tests passed** (Node v24.15.0):
 | 19 | Autocomplete equals a brute-force reference on 5,000 random names | PASS |
 
 ### 11.2 Unit tests — C++ (`campustrace --selftest`)
-Compiled with MinGW g++ 6.3.0 using `-std=c++17 -Wall -Wextra -O2`, with **no warnings**. **13 of 13 checks passed**. They cover the empty Trie, empty input, the pen prefix, duplicates, case and spaces, prefix versus word, nonexistent words, returning one and then both pens, the unchanged node count, pruning exactly 4 nodes for pendant, deleting nonexistent reports, and full pruning to the root.
+Compiled with MinGW g++ 6.3.0 using `-std=c++17 -Wall -Wextra -O2`, with **no warnings**. **45 of 45 checks passed**. They cover the empty Trie, empty input, the pen prefix, duplicates, case and spaces, prefix versus word, nonexistent words, returning one and then both pens, the unchanged node count, pruning exactly 4 nodes for pendant, deleting nonexistent reports, and full pruning to the root.
 
 ### 11.3 Browser tests
-Automated end-to-end checks in headless Google Chrome (`tests/browser.check.js`): **39 of 39 checks passed**. They cover the dashboard, persistence, the visualizer, the scenario, the benchmark, presentation navigation, every local link and download, responsive layouts, dark mode and the browser console.
+Automated end-to-end checks in headless Google Chrome (`tests/browser.check.js`): **45 of 45 checks passed**. They cover the dashboard, persistence, the visualizer, the scenario, the benchmark, presentation navigation, the team section (exact names and registration numbers), every local link and download, responsive layouts, dark mode and the browser console.
 
 ### 11.4 Performance benchmark (actual measurements)
 Setup: seeded synthetic names (e.g. “blue water bottle pro 512”), 3 warm-up runs, then 21 timed trials per method. Browsers coarsen `performance.now()`, so each trial repeats the call until it lasts at least 2 ms and reports **time per call**. The table shows the median of the 21 trials, measured with Node v24.15.0 on the development laptop (`node tests/benchmark.node.js`). Both methods returned **identical result sets in every case**. Times are in milliseconds per search.
@@ -330,13 +335,13 @@ CampusTrace shows that choosing a data structure from the user’s actual query 
 
 ## Appendix A — Browser test results
 
-Run with `node tests/browser.check.js` in headless Google Chrome, with the site served over HTTP at desktop (1366 px), tablet (768 px) and phone (390 px) widths. Result: **39 of 39 checks passed**.
+Run with `node tests/browser.check.js` in headless Google Chrome, with the site served over HTTP at desktop (1366 px), tablet (768 px) and phone (390 px) widths. Result: **45 of 45 checks passed**.
 
 | Check | Result | Detail |
 |---|---|---|
 | Page loads with 12 demo reports | PASS | title="CampusTrace — Smart Lost & Found System", reports=12 |
 | Trie rebuilt on load, node counter matches | PASS | 61 nodes |
-| Search "pen" shows 4 reports (2 pens, pencil, pendant) | PASS | Trie prefix search “pen”: visited 11 nodes, 4 report(s), 0.100 ms. |
+| Search "pen" shows 4 reports (2 pens, pencil, pendant) | PASS | Trie prefix search “pen”: visited 11 nodes, 4 report(s), 0.200 ms. |
 | Autocomplete suggestions for "pen" | PASS | pen, pencil, pendant |
 | Case/space-insensitive search "  PEN " | PASS | 4 cards |
 | Nonexistent item shows empty state | PASS |  |
@@ -366,8 +371,14 @@ Run with `node tests/browser.check.js` in headless Google Chrome, with the site 
 | Benchmark runs, results identical, chart drawn | PASS | 3 rows, 6 bars |
 | Architecture diagram interactive (7 components) | PASS |  |
 | Presentation: 12 slides, arrow keys, speaker notes | PASS | slide index after → = 1 |
+| Team section: 4 exact members & reg. numbers | PASS | Muhammad Ayan F25607218; Waqar Ahmed F25607259; Muhammad Dawood F25607260; Haris Nawaz F25607227 |
+| Team cards equally sized | PASS | widths 280/280/280/280, heights 219/219/219/219 |
+| Footer lists all four members | PASS |  |
+| No team/course placeholders left | PASS |  |
+| Intro & closing slides list all four members | PASS |  |
 | All local links/downloads return 200 | PASS | 16 URLs checked |
 | All in-page anchors resolve | PASS |  |
+| Desktop nav labels stay on one line | PASS |  |
 | Dark mode toggle | PASS |  |
 | No horizontal overflow at 390px | PASS | scrollWidth 390 / viewport 390 |
 | No horizontal overflow at 768px | PASS | scrollWidth 753 / viewport 753 |

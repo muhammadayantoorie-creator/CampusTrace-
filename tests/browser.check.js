@@ -155,6 +155,16 @@ const record = (name, ok, detail) => { results.push({ name, ok, detail }); conso
     r = await evaluate(`const d=document.getElementById('deck-frame').contentDocument; const n=d.querySelectorAll('.slide').length; d.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight'})); const idx=[...d.querySelectorAll('.slide')].findIndex(s=>s.classList.contains('active')); d.dispatchEvent(new KeyboardEvent('keydown',{key:'n'})); const notes=d.getElementById('notes').classList.contains('show') && d.getElementById('notes-text').textContent.length>50; return {n, idx, notes};`);
     record('Presentation: 12 slides, arrow keys, speaker notes', r.n === 12 && r.idx === 1 && r.notes, `slide index after → = ${r.idx}`);
 
+    // Team (exact names + registration numbers, equal-size cards, footer, slides)
+    const TEAM = [['Muhammad Ayan', 'F25607218'], ['Waqar Ahmed', 'F25607259'], ['Muhammad Dawood', 'F25607260'], ['Haris Nawaz', 'F25607227']];
+    r = await evaluate(`const cards=[...document.querySelectorAll('#team .member-card')]; const w=cards.map(c=>Math.round(c.getBoundingClientRect().width)), h=cards.map(c=>Math.round(c.getBoundingClientRect().height)); return { cards: cards.map(c=>[c.querySelector('h3').textContent.trim(), c.querySelector('.reg').textContent.replace('Reg. No.','').trim()]), w, h, foot: document.querySelector('footer').textContent, placeholders: /\\[(Registration|Group member|Instructor|University)/.test(document.body.innerHTML) };`);
+    record('Team section: 4 exact members & reg. numbers', JSON.stringify(r.cards) === JSON.stringify(TEAM), r.cards.map(c => c.join(' ')).join('; '));
+    record('Team cards equally sized', new Set(r.w).size === 1 && new Set(r.h).size === 1, `widths ${r.w.join('/')}, heights ${r.h.join('/')}`);
+    record('Footer lists all four members', TEAM.every(([n, g]) => r.foot.includes(n) && r.foot.includes(g)));
+    record('No team/course placeholders left', !r.placeholders);
+    r = await evaluate(`const d=document.getElementById('deck-frame').contentDocument; const s=[...d.querySelectorAll('.slide')]; return [s[0].textContent, s[11].textContent];`);
+    record('Intro & closing slides list all four members', r.every(t => TEAM.every(([n, g]) => t.includes(n) && t.includes(g))));
+
     // Links
     r = await evaluate(`const urls=new Set(); document.querySelectorAll('a[href],link[href],script[src],iframe[src]').forEach(e=>{ const u=e.href||e.src; if(u && u.startsWith(location.origin)) urls.add(u.split('#')[0]); }); const bad=[]; for (const u of urls){ const res=await fetch(u); if(!res.ok) bad.push(res.status+' '+u.replace(location.origin,'')); } const anchors=[...document.querySelectorAll('a[href^="#"]')].map(a=>a.getAttribute('href')).filter(h=>h.length>1 && !document.querySelector(h)); return {n: urls.size, bad, anchors};`);
     record('All local links/downloads return 200', r.bad.length === 0, `${r.n} URLs checked${r.bad.length ? '; broken: ' + r.bad.join(', ') : ''}`);
@@ -168,6 +178,9 @@ const record = (name, ok, detail) => { results.push({ name, ok, detail }); conso
     await shot('desktop-visualizer.png');
     await evaluate(`document.getElementById('dashboard').scrollIntoView(); ${search('wa')} return 1;`);
     await shot('desktop-dashboard.png');
+    await evaluate(`document.getElementById('team').scrollIntoView(); return 1;`); await sleep(300); await shot('desktop-team.png');
+    r = await evaluate(`const a=[...document.querySelectorAll('.nav-links a')]; return a.filter(x=>x.getBoundingClientRect().height>40).map(x=>x.textContent);`);
+    record('Desktop nav labels stay on one line', r.length === 0, r.join(', '));
     await evaluate(`document.getElementById('theme-toggle').click(); document.getElementById('benchmark').scrollIntoView(); return 1;`);
     await sleep(300); await shot('desktop-dark-benchmark.png');
     r = await evaluate(`return document.documentElement.dataset.theme;`);
@@ -197,6 +210,8 @@ const record = (name, ok, detail) => { results.push({ name, ok, detail }); conso
     await sleep(500); await shot('slide-04.png');
     await evaluate(`for (let k=0;k<6;k++) document.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight'})); return 1;`);
     await sleep(500); await shot('slide-10.png');
+    await evaluate(`for (let k=0;k<2;k++) document.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight'})); return 1;`);
+    await sleep(500); await shot('slide-12.png');
   } catch (e) {
     record('Unexpected error during checks', false, e.message);
   }

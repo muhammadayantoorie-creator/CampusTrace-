@@ -1,7 +1,13 @@
 /*
  * CampusTrace — Smart Lost & Found System
  * C++17 console implementation of the Trie (Prefix Tree)
- * Developer: Muhammad Ayan
+ * Course: Data Structures and Algorithms (DSA)
+ *
+ * Team:
+ *   Muhammad Ayan    F25607218
+ *   Waqar Ahmed      F25607259
+ *   Muhammad Dawood  F25607260
+ *   Haris Nawaz      F25607227
  *
  * Build:   g++ -std=c++17 -Wall -Wextra -O2 campustrace.cpp -o campustrace
  * Run:     ./campustrace            (interactive menu)
@@ -333,7 +339,8 @@ int main(int argc, char** argv) {
     lf.addDemoData();
     std::cout << "==============================================\n"
                  " CampusTrace - Smart Lost & Found (C++17 Trie)\n"
-                 " Developer: Muhammad Ayan\n"
+                 " Team: Muhammad Ayan (F25607218), Waqar Ahmed (F25607259)\n"
+                 "       Muhammad Dawood (F25607260), Haris Nawaz (F25607227)\n"
                  "==============================================\n"
                  "12 demonstration reports loaded.\n";
     while (true) {
