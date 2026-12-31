@@ -28,7 +28,11 @@
 
 ## Abstract
 
-Lost-and-found on a university campus usually depends on chat groups, notice boards and paper registers. These channels are scattered and cannot be searched. As more items are reported, finding a match takes more effort. CampusTrace is a web-based lost-and-found system that stores every report as a structured record and indexes item names in a **Trie (prefix tree)**, a non-linear data structure. A Trie lets the system suggest matching items after each typed character: reaching a prefix of length P takes O(P) steps, independent of the number of stored reports. The project implements insertion, exact search, prefix search, autocomplete, deletion with safe pruning, and traversal, in both JavaScript (for the website) and C++17 (as a console program). Duplicate item names are supported by storing a set of report IDs at each terminal node. The website includes a working dashboard with LocalStorage persistence, an animated SVG visualizer of the real Trie, a guided demonstration scenario, and an in-browser benchmark against a linear array scan. Tests show correct behaviour in all required cases (19 JavaScript tests and 13 C++ tests passed). Measurements show the Trie is about 18 times faster than a linear scan for a selective prefix on 50,000 records, but about 13 times slower for a one-letter prefix that matches a fifth of the data. Memory overhead, lack of typo tolerance and prefix-only matching are discussed, together with improvements such as radix trees and fuzzy search.
+A student looking for a lost wallet may have to search several chat groups and check a paper register. CampusTrace gives students a single list of reports to search. Typing “wa” finds names such as “wallet” and “watch”. A **Trie (prefix tree)** follows one edge per character to reach the matching branch in O(P) time for a prefix of length P. Listing the matches takes additional work that depends on the size of that branch.
+
+We implemented the index in JavaScript and C++17. Each complete name stores a set of report IDs, so returning one pen leaves other pen reports searchable. The browser demo saves reports locally and shows how each operation changes the tree. All 19 JavaScript tests and 13 C++ self-tests passed.
+
+On 50,000 synthetic reports, “red water bottle” matched 115 records. The Trie took 0.0368 ms per search and the linear scan took 0.6577 ms. The prefix “b” matched 10,708 records, and the linear scan took 0.7693 ms compared with 9.9952 ms for the Trie. These results show why the number of matches matters when choosing a search method.
 
 ---
 
@@ -43,9 +47,9 @@ This project studies the **Trie**, a tree-based structure for strings, and appli
 Students frequently lose wallets, ID cards, headphones, keys, notebooks, pens and chargers. Current practice has these problems:
 
 1. **Scattered channels.** Reports are spread across WhatsApp groups, notice boards and manual registers.
-2. **Not searchable.** Chat messages are buried within hours; paper registers cannot be searched at all.
+2. **Separate searches.** A chat search covers one source. Students still have to check paper records by hand.
 3. **Inconsistent naming.** The same item is written as “ID card”, “id-card” or “Id Card”.
-4. **No status tracking.** There is no record of where and when an item was found, or whether it was returned.
+4. **Unclear status.** An old message may still appear in searches after someone returns the item.
 5. **Effort grows with volume.** Finding a match means reading every entry, so the work grows linearly with the number of reports.
 
 The problem to solve is: *store lost and found reports so that a student can find matching items quickly while typing, even as the number of reports grows, and so that items can be cleanly removed when they are returned.*
@@ -257,7 +261,7 @@ Compiled with MinGW g++ 6.3.0 using `-std=c++17 -Wall -Wextra -O2`, with **no wa
 ### 11.3 Browser tests
 Automated end-to-end checks in headless Google Chrome (`tests/browser.check.js`): **46 of 46 checks passed**. They cover the dashboard, persistence, the visualizer, the scenario, the benchmark, presentation navigation, the team section (exact names and registration numbers), every local link and download, responsive layouts, dark mode and the browser console.
 
-### 11.4 Performance benchmark (actual measurements)
+### 11.4 Search performance on synthetic reports
 Setup: seeded synthetic names (e.g. “blue water bottle pro 512”), 3 warm-up runs, then 21 timed trials per method. Browsers coarsen `performance.now()`, so each trial repeats the call until it lasts at least 2 ms and reports **time per call**. The table shows the median of the 21 trials, measured with Node v24.15.0 on the development laptop (`node tests/benchmark.node.js`). Both methods returned **identical result sets in every case**. Times are in milliseconds per search.
 
 **Prefix “red water bottle” (selective)**

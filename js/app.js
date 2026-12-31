@@ -163,8 +163,23 @@
     });
 
     const input = $('#search-input');
+    $('#quick-search').addEventListener('submit', e => {
+      e.preventDefault();
+      input.value = normalize(e.currentTarget.querySelector('input').value);
+      filterStatus = $('#filter-status').value = 'active';
+      $('[data-filter-type="all"]').click();
+      $('#suggestions').hidden = true;
+      activeSuggestion = -1;
+      input.focus({ preventScroll: true });
+      input.scrollIntoView({ block: 'center' });
+    });
     input.addEventListener('input', () => { renderSuggestions(); renderList(); });
     input.addEventListener('keydown', e => {
+      if ($('#suggestions').hidden) {
+        if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+        renderSuggestions();
+        if ($('#suggestions').hidden) return;
+      }
       const items = [...document.querySelectorAll('#suggestions li[data-word]')];
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         e.preventDefault(); if (!items.length) return;
@@ -232,8 +247,21 @@
   function initNav() {
     const nav = document.querySelector('.nav');
     const toggle = document.getElementById('nav-toggle');
-    toggle.addEventListener('click', () => { const o = nav.classList.toggle('open'); toggle.setAttribute('aria-expanded', o); });
-    nav.querySelectorAll('.nav-links a').forEach(a => a.addEventListener('click', () => nav.classList.remove('open')));
+    function setMenu(open) {
+      nav.classList.toggle('open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    }
+    toggle.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
+    document.addEventListener('click', e => {
+      if (!nav.contains(e.target) || e.target.closest('a')) setMenu(false);
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && nav.classList.contains('open')) {
+        setMenu(false);
+        toggle.focus();
+      }
+    });
     const links = [...nav.querySelectorAll('.nav-links a[href^="#"]')];
     const sections = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
     const onScroll = () => {

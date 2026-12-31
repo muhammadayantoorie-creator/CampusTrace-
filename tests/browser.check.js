@@ -14,7 +14,7 @@ const { spawn } = require('child_process');
 
 const ROOT = path.join(__dirname, '..');
 const SHOTS = process.argv[2] || path.join(os.tmpdir(), 'campustrace-shots');
-const PORT = 8765, DBG = 9333;
+const PORT = 8768, DBG = 9336;
 const CHROME = process.env.CHROME || [
   'C:/Program Files/Google/Chrome/Application/chrome.exe',
   'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
@@ -37,7 +37,7 @@ const record = (name, ok, detail) => { results.push({ name, ok, detail }); conso
 (async () => {
   if (!CHROME) { console.error('Chrome/Edge not found. Set CHROME=...'); process.exit(2); }
   fs.mkdirSync(SHOTS, { recursive: true });
-  await new Promise(r => server.listen(PORT, r));
+  await new Promise(r => server.listen(PORT, '127.0.0.1', r));
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'ct-chrome-'));
   const chrome = spawn(CHROME, ['--headless=new', '--disable-gpu', `--remote-debugging-port=${DBG}`, `--user-data-dir=${profile}`,
     '--no-first-run', '--no-default-browser-check', '--window-size=1366,900', 'about:blank'], { stdio: 'ignore' });
@@ -71,7 +71,7 @@ const record = (name, ok, detail) => { results.push({ name, ok, detail }); conso
   await send('Emulation.setDeviceMetricsOverride', { width: 1366, height: 900, deviceScaleFactor: 1, mobile: false });
   console.log('\nCampusTrace browser checks (' + path.basename(CHROME) + ')\n');
 
-  const base = `http://localhost:${PORT}/`;
+  const base = `http://127.0.0.1:${PORT}/`;
   await goto(base);
   await evaluate(`localStorage.clear(); return 1;`);
   await goto(base);
@@ -83,8 +83,9 @@ const record = (name, ok, detail) => { results.push({ name, ok, detail }); conso
     record('Page loads with 12 demo reports', r.n === 12, `title="${r.title}", reports=${r.n}`);
     record('Trie rebuilt on load, node counter matches', r.nodes === r.trieNodes && r.nodes > 1, `${r.nodes} nodes`);
 
+    const quickMatches = await evaluate(`document.querySelector('#quick-search input').value=' PEN '; document.querySelector('#quick-search button').click(); return document.querySelectorAll('#report-list .report').length;`);
     r = await evaluate(`${search('pen')} return { cards: document.querySelectorAll('#report-list .report').length, sugg: [...document.querySelectorAll('#suggestions li[data-word]')].map(l=>l.dataset.word), info: document.getElementById('search-info').textContent };`);
-    record('Search "pen" shows 4 reports (2 pens, pencil, pendant)', r.cards === 4, r.info);
+    record('Search "pen" shows 4 reports (2 pens, pencil, pendant)', quickMatches === 4 && r.cards === 4, r.info);
     record('Autocomplete suggestions for "pen"', JSON.stringify(r.sugg) === '["pen","pencil","pendant"]', r.sugg.join(', '));
 
     r = await evaluate(`${search('  PEN ')} return document.querySelectorAll('#report-list .report').length;`);
@@ -202,9 +203,9 @@ const record = (name, ok, detail) => { results.push({ name, ok, detail }); conso
     }
     await evaluate(`document.getElementById('nav-toggle').click(); return 1;`); await sleep(200);
     r = await evaluate(`return getComputedStyle(document.querySelector('.nav-links')).display;`);
-    record('Mobile menu opens', r === 'flex');
+    const opened = r === 'flex';
     await shot('mobile-768-menu.png');
-    await evaluate(`document.getElementById('nav-toggle').click(); document.getElementById('dashboard').scrollIntoView(); return 1;`);
+    await evaluate(`document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'})); return document.getElementById('nav-toggle').getAttribute('aria-expanded');`).then(state => record('Mobile menu opens and closes on Escape', opened && state === 'false'));
     await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true }); await sleep(300);
     await evaluate(`document.getElementById('dashboard').scrollIntoView(); return 1;`); await shot('mobile-390-dashboard.png');
 

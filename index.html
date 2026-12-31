@@ -52,7 +52,7 @@
       <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#4b2fc2"/><circle cx="16" cy="8" r="3" fill="#fff"/><circle cx="9" cy="23" r="3" fill="#fff"/><circle cx="23" cy="23" r="3" fill="none" stroke="#f5b52e" stroke-width="2.2"/><circle cx="23" cy="23" r="1.6" fill="#f5b52e"/><path d="M16 11v3l-6 6M16 14l6 6" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
       CampusTrace
     </a>
-    <ul class="nav-links">
+    <ul class="nav-links" id="section-links">
       <li><a href="#problem">Problem</a></li>
       <li><a href="#why-trie">Why Trie</a></li>
       <li><a href="#dashboard">Live Demo</a></li>
@@ -69,7 +69,7 @@
       <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle light and dark mode">
         <svg class="ic i-moon-show"><use href="#i-moon"/></svg><svg class="ic i-sun-show"><use href="#i-sun"/></svg>
       </button>
-      <button class="icon-btn" id="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false"><svg class="ic"><use href="#i-menu"/></svg></button>
+      <button class="icon-btn" id="nav-toggle" aria-controls="section-links" type="button" aria-label="Open menu" aria-expanded="false"><svg class="ic"><use href="#i-menu"/></svg></button>
     </div>
   </div>
 </header>
@@ -80,25 +80,24 @@
 <section class="hero">
   <div class="container hero-grid">
     <div>
-      <span class="eyebrow">CS210 · Data Structures &amp; Algorithms Project</span>
-      <p class="hero-uni"><b>National University of Technology (NUTECH)</b><br>Department of Artificial Intelligence · BS-AI 2025 (B) · December 2026</p>
+      <span class="eyebrow">NUTECH · CS210 · Data Structures &amp; Algorithms</span>
       <h1>Campus<span class="accent">Trace</span></h1>
       <p class="subtitle">Smart Lost &amp; Found System</p>
-      <p class="tagline">Lost something? <b>Find it before you finish typing.</b></p>
-      <div class="badges">
-        <span class="badge-pill"><span class="dot"></span>Non-linear Data Structure</span>
-        <span class="badge-pill amber"><span class="dot"></span>Trie-powered Search</span>
-        <span class="badge-pill"><svg class="ic"><use href="#i-check"/></svg>Runs fully offline</span>
-      </div>
+      <p class="tagline">Search active reports by typing the first few letters of an item’s name. This demo saves reports in your browser.</p>
+      <form id="quick-search" role="search">
+        <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+        <input type="search" aria-label="Search active reports by item name" placeholder="Try pen, wallet or keys" maxlength="80" autocomplete="off">
+        <button class="btn primary" type="submit">Search</button>
+      </form>
       <div class="hero-ctas">
-        <a class="btn primary" href="#dashboard"><svg class="ic"><use href="#i-zap"/></svg>Launch Live Demo</a>
-        <a class="btn ghost" href="#why-trie"><svg class="ic"><use href="#i-tree"/></svg>Explore Data Structure</a>
-        <a class="btn amber" href="#downloads"><svg class="ic"><use href="#i-download"/></svg>Download Project</a>
+        <a href="#dashboard">Live demo</a>
+        <a href="#visualizer">Explore the Trie</a>
+        <a href="#downloads">Downloads</a>
       </div>
-      <p class="hero-meta">By <b>Muhammad Ayan</b>, <b>Waqar Ahmed</b>, <b>Muhammad Dawood</b> &amp; <b>Haris Nawaz</b> · Submitted to <b>Ms. Attia Shabbir</b><br>Data Structures and Algorithms (DSA) · HTML5 · CSS3 · Vanilla JS · SVG · C++17</p>
+      <p class="hero-meta"><b>National University of Technology (NUTECH)</b><br>Department of Artificial Intelligence · BS-AI 2025 (B)<br>Submitted to Ms. Attia Shabbir · December 2026</p>
     </div>
     <div class="hero-art reveal" aria-label="Animated illustration of a Trie answering the prefix pen">
-      <div class="search-mock"><svg class="ic"><use href="#i-search"/></svg><span>pen</span><span class="caret"></span></div>
+      <div class="example-title">Prefix example <code>pen</code></div>
       <svg class="hero-tree" viewBox="0 0 470 236" role="img" aria-label="Trie containing pen, pencil, pendant and phone">
         <g>
           <path class="e lit" d="M30 118 H82"/>
@@ -126,7 +125,7 @@
         <g class="n term"><circle class="ring" cx="290" cy="190" r="17"/><circle cx="290" cy="190" r="13"/><text x="290" y="190">e</text></g>
         <text class="tag" x="170" y="62">pen ×2</text><text class="tag" x="364" y="52">pencil</text><text class="tag" x="416" y="132">pendant</text><text class="tag" x="312" y="194">phone</text>
       </svg>
-      <div class="hero-results"><span class="chip">pen ×2</span><span class="chip">pencil</span><span class="chip">pendant</span><span class="muted small">· 4 reports, phone branch skipped</span></div>
+      <div class="hero-results"><span class="chip">pen ×2</span><span class="chip">pencil</span><span class="chip">pendant</span><span class="muted small">4 reports match. “phone” branches off at h.</span></div>
     </div>
   </div>
 </section>
@@ -136,15 +135,15 @@
   <div class="container">
     <div class="sec-head reveal">
       <span class="num">01 — PROBLEM STATEMENT</span>
-      <h2>Campus lost-and-found is still run on chat groups and paper</h2>
-      <p class="lead">Students lose wallets, ID cards, headphones, keys, notebooks, pens and chargers every day. Finding them depends on scrolling through messages and asking at counters.</p>
+      <h2>Where did someone report the missing wallet?</h2>
+      <p class="lead">A student who loses a wallet may need to check several chats, visit a notice board and ask at the front desk.</p>
     </div>
     <div class="compare reveal">
       <div>
         <h3><svg class="ic" style="color:var(--bad)"><use href="#i-msg"/></svg>Traditional approach</h3>
         <ul class="clean bad">
           <li>Announcements are scattered across WhatsApp groups, notice boards and manual registers.</li>
-          <li>Messages get buried within hours. Nobody can search old ones reliably.</li>
+          <li>Searching one chat misses reports in other groups and paper registers.</li>
           <li>Same item is written many ways (“ID card”, “id-card”, “Id Card”).</li>
           <li>No record of where or when an item was found, or whether it was returned.</li>
           <li>Checking every entry by hand means effort grows with every new report.</li>
