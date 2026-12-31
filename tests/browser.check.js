@@ -21,7 +21,7 @@ const CHROME = process.env.CHROME || [
   '/usr/bin/google-chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 ].find(p => fs.existsSync(p));
 
-const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.md': 'text/markdown', '.pdf': 'application/pdf', '.zip': 'application/zip', '.cpp': 'text/plain' };
+const TYPES = { '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.md': 'text/markdown', '.pdf': 'application/pdf', '.zip': 'application/zip', '.cpp': 'text/plain' };
 const server = http.createServer((req, res) => {
   const p = decodeURIComponent(req.url.split('?')[0]);
   const file = path.join(ROOT, p === '/' ? 'index.html' : p);

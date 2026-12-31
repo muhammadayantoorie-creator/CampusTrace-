@@ -252,7 +252,7 @@ All **19 of 19 tests passed** (Node v24.15.0):
 | 19 | Autocomplete equals a brute-force reference on 5,000 random names | PASS |
 
 ### 11.2 Unit tests — C++ (`campustrace --selftest`)
-Compiled with MinGW g++ 6.3.0 using `-std=c++17 -Wall -Wextra -O2`, with **no warnings**. **46 of 46 checks passed**. They cover the empty Trie, empty input, the pen prefix, duplicates, case and spaces, prefix versus word, nonexistent words, returning one and then both pens, the unchanged node count, pruning exactly 4 nodes for pendant, deleting nonexistent reports, and full pruning to the root.
+Compiled with MinGW g++ 6.3.0 using `-std=c++17 -Wall -Wextra -O2`, with **no warnings**. **13 of 13 checks passed**. They cover the empty Trie, empty input, the pen prefix, duplicates, case and spaces, prefix versus word, nonexistent words, returning one and then both pens, the unchanged node count, pruning exactly 4 nodes for pendant, deleting nonexistent reports, and full pruning to the root.
 
 ### 11.3 Browser tests
 Automated end-to-end checks in headless Google Chrome (`tests/browser.check.js`): **46 of 46 checks passed**. They cover the dashboard, persistence, the visualizer, the scenario, the benchmark, presentation navigation, the team section (exact names and registration numbers), every local link and download, responsive layouts, dark mode and the browser console.
