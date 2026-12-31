@@ -1,6 +1,6 @@
 # CampusTrace — Smart Lost & Found System
 
-**Start here for the class presentation.** Open [the website](index.html) and compare Exact “pe”, Exact “pen” and Starts with “pen”. The sample gives 0, 2 and 4 reports. Choose Guided demo to test returns and deletion. Use the [two-page practice guide](docs/CampusTrace-Viva.pdf) or the [speaking script](docs/demo-script.md) to rehearse.
+**Start here for the class presentation.** Open [the website](index.html) and compare Exact “pe”, Exact “pen” and Starts with “pen”. The sample gives 0, 2 and 4 reports. Choose Guided demo to test returns and deletion. Use the [speaking script](docs/demo-script.md) to rehearse.
 
 
 > Lost something? Find it before you finish typing.
@@ -50,7 +50,6 @@ CampusTrace/
 ├── docs/
 │   ├── report.md           Academic report (editable)
 │   ├── CampusTrace-Report.pdf  Same report as PDF
-│   ├── CampusTrace-Report.docx Same report as Word
 │   ├── presentation.html   Slide deck with speaker notes
 │   ├── CampusTrace-Presentation.pptx  Same deck as PowerPoint
 │   ├── algorithms.md       Pseudocode for every operation
