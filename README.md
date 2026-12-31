@@ -25,7 +25,7 @@ CampusTrace is a campus lost-and-found system whose item names are indexed in a 
 | Visualizer | SVG drawing of the real Trie with animated insert, exact search, prefix search, delete (with pruning preview) and traversal. Play, pause, step, reset and speed controls. |
 | Scenario | Guided pen / pencil / pendant demo of duplicates and safe deletion. |
 | Benchmark | Trie vs. linear scan on 100 to 50,000 seeded records. `performance.now()` medians with a result-equality check. |
-| Presentation | 12 slides with speaker notes, keyboard navigation and fullscreen (`docs/presentation.html`). |
+| Presentation | 12 slides with speaker notes, keyboard navigation and fullscreen (`docs/presentation.html`), also as an editable PowerPoint file (`docs/CampusTrace-Presentation.pptx`). |
 | C++17 | Menu-driven console program with the same Trie and a built-in self-test (`cpp/campustrace.cpp`). |
 | Docs | Report (Word + PDF + Markdown), algorithms, 42 viva Q&As, 5-minute demo script. |
 
@@ -47,6 +47,7 @@ CampusTrace/
 │   ├── CampusTrace-Report.pdf  Same report as PDF
 │   ├── CampusTrace-Report.docx Same report as Word
 │   ├── presentation.html   Slide deck with speaker notes
+│   ├── CampusTrace-Presentation.pptx  Same deck as PowerPoint
 │   ├── algorithms.md       Pseudocode for every operation
 │   ├── viva.md             42 viva questions and answers
 │   └── demo-script.md      5-minute presentation + live demo script
