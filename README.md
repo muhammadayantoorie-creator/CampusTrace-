@@ -1,5 +1,7 @@
 # CampusTrace — Smart Lost & Found System
 
+[Watch the project video on Google Drive](https://drive.google.com/file/d/1ixuNcPlPHK5KckYDw4VkDIh3T3QlQacb/view?usp=drive_link)
+
 **Start here for the class presentation.** Open [the website](index.html) and compare Exact “pe”, Exact “pen” and Starts with “pen”. The sample gives 0, 2 and 4 reports. Choose Guided demo to test returns and deletion. Use the [speaking script](docs/demo-script.md) to rehearse.
 
 
