@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CampusTrace — Smart Lost &amp; Found System</title>
+  <meta name="description" content="CampusTrace: a Trie-powered campus lost-and-found system. Data Structures &amp; Algorithms project by Muhammad Ayan.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,600&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script>try{var t=localStorage.getItem('campustrace.theme');if(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- Icon sprite (hand-drawn line icons, no external icon library) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-tree" viewBox="0 0 24 24"><circle cx="12" cy="4" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M12 6v11M12 10l-6 7M12 10l6 7"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 4v16M16 4v16"/></symbol>
+  <symbol id="i-step" viewBox="0 0 24 24"><path d="M5 4v16l10-8zM19 4v16"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5M12 18h.01"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h6"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v16M6 14l6 6 6-6"/></symbol>
+  <symbol id="i-present" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4M8 20h8"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-6a3 3 0 0 0-3 3"/><path d="M20 4v14h-7"/></symbol>
+  <symbol id="i-msg" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.8 7L3 21l2-6A8 8 0 1 1 21 12z"/></symbol>
+  <symbol id="i-max" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></symbol>
+</svg>
+
+<header class="nav" id="top">
+  <div class="container nav-inner">
+    <a class="brand" href="#top" aria-label="CampusTrace home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#4b2fc2"/><circle cx="16" cy="8" r="3" fill="#fff"/><circle cx="9" cy="23" r="3" fill="#fff"/><circle cx="23" cy="23" r="3" fill="none" stroke="#f5b52e" stroke-width="2.2"/><circle cx="23" cy="23" r="1.6" fill="#f5b52e"/><path d="M16 11v3l-6 6M16 14l6 6" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+      CampusTrace
+    </a>
+    <ul class="nav-links">
+      <li><a href="#problem">Problem</a></li>
+      <li><a href="#why-trie">Why Trie</a></li>
+      <li><a href="#dashboard">Live Demo</a></li>
+      <li><a href="#visualizer">Visualizer</a></li>
+      <li><a href="#operations">Operations</a></li>
+      <li><a href="#complexity">Complexity</a></li>
+      <li><a href="#benchmark">Benchmark</a></li>
+      <li><a href="#architecture">Architecture</a></li>
+      <li><a href="#presentation">Slides</a></li>
+      <li><a href="#downloads">Downloads</a></li>
+    </ul>
+    <div class="nav-tools">
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle light and dark mode">
+        <svg class="ic i-moon-show"><use href="#i-moon"/></svg><svg class="ic i-sun-show"><use href="#i-sun"/></svg>
+      </button>
+      <button class="icon-btn" id="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false"><svg class="ic"><use href="#i-menu"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ===================== A. HERO ===================== -->
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <span class="eyebrow">Data Structures &amp; Algorithms Project</span>
+      <h1>Campus<span class="accent">Trace</span></h1>
+      <p class="subtitle">Smart Lost &amp; Found System</p>
+      <p class="tagline">Lost something? <b>Find it before you finish typing.</b></p>
+      <div class="badges">
+        <span class="badge-pill"><span class="dot"></span>Non-linear Data Structure</span>
+        <span class="badge-pill amber"><span class="dot"></span>Trie-powered Search</span>
+        <span class="badge-pill"><svg class="ic"><use href="#i-check"/></svg>Runs fully offline</span>
+      </div>
+      <div class="hero-ctas">
+        <a class="btn primary" href="#dashboard"><svg class="ic"><use href="#i-zap"/></svg>Launch Live Demo</a>
+        <a class="btn ghost" href="#why-trie"><svg class="ic"><use href="#i-tree"/></svg>Explore Data Structure</a>
+        <a class="btn amber" href="#downloads"><svg class="ic"><use href="#i-download"/></svg>Download Project</a>
+      </div>
+      <p class="hero-meta">Developed by <b>Muhammad Ayan</b> · HTML5 · CSS3 · Vanilla JS · SVG · C++17</p>
+    </div>
+    <div class="hero-art reveal" aria-label="Animated illustration of a Trie answering the prefix pen">
+      <div class="search-mock"><svg class="ic"><use href="#i-search"/></svg><span>pen</span><span class="caret"></span></div>
+      <svg class="hero-tree" viewBox="0 0 470 236" role="img" aria-label="Trie containing pen, pencil, pendant and phone">
+        <g>
+          <path class="e lit" d="M30 118 H82"/>
+          <path class="e lit" d="M82 118 C108 118 108 88 134 88"/>
+          <path class="e" d="M82 118 C108 118 108 190 134 190"/>
+          <path class="e lit" d="M134 88 H186"/>
+          <path class="e lit" d="M186 88 C212 88 212 48 238 48"/><path class="e lit" d="M238 48 H290"/><path class="e lit" d="M290 48 H342"/>
+          <path class="e lit" d="M186 88 C212 88 212 128 238 128"/><path class="e lit" d="M238 128 H290"/><path class="e lit" d="M290 128 H342"/><path class="e lit" d="M342 128 H394"/>
+          <path class="e" d="M134 190 H186"/><path class="e" d="M186 190 H238"/><path class="e" d="M238 190 H290"/>
+        </g>
+        <g class="n"><circle cx="30" cy="118" r="14" style="fill:var(--brand);stroke:var(--brand)"/><text x="30" y="118" style="fill:#fff;font-size:9px">root</text></g>
+        <g class="n lit"><circle cx="82" cy="118" r="13"/><text x="82" y="118">p</text></g>
+        <g class="n lit"><circle cx="134" cy="88" r="13"/><text x="134" y="88">e</text></g>
+        <g class="n lit term"><circle class="ring" cx="186" cy="88" r="17"/><circle cx="186" cy="88" r="13"/><text x="186" y="88">n</text></g>
+        <g class="n lit"><circle cx="238" cy="48" r="13"/><text x="238" y="48">c</text></g>
+        <g class="n lit"><circle cx="290" cy="48" r="13"/><text x="290" y="48">i</text></g>
+        <g class="n lit term"><circle class="ring" cx="342" cy="48" r="17"/><circle cx="342" cy="48" r="13"/><text x="342" y="48">l</text></g>
+        <g class="n lit"><circle cx="238" cy="128" r="13"/><text x="238" y="128">d</text></g>
+        <g class="n lit"><circle cx="290" cy="128" r="13"/><text x="290" y="128">a</text></g>
+        <g class="n lit"><circle cx="342" cy="128" r="13"/><text x="342" y="128">n</text></g>
+        <g class="n lit term"><circle class="ring" cx="394" cy="128" r="17"/><circle cx="394" cy="128" r="13"/><text x="394" y="128">t</text></g>
+        <g class="n"><circle cx="134" cy="190" r="13"/><text x="134" y="190">h</text></g>
+        <g class="n"><circle cx="186" cy="190" r="13"/><text x="186" y="190">o</text></g>
+        <g class="n"><circle cx="238" cy="190" r="13"/><text x="238" y="190">n</text></g>
+        <g class="n term"><circle class="ring" cx="290" cy="190" r="17"/><circle cx="290" cy="190" r="13"/><text x="290" y="190">e</text></g>
+        <text class="tag" x="170" y="62">pen ×2</text><text class="tag" x="364" y="52">pencil</text><text class="tag" x="416" y="132">pendant</text><text class="tag" x="312" y="194">phone</text>
+      </svg>
+      <div class="hero-results"><span class="chip">pen ×2</span><span class="chip">pencil</span><span class="chip">pendant</span><span class="muted small">· 4 reports, phone branch skipped</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== B. PROBLEM ===================== -->
+<section class="block" id="problem">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="num">01 — PROBLEM STATEMENT</span>
+      <h2>Campus lost-and-found is still run on chat groups and paper</h2>
+      <p class="lead">Students lose wallets, ID cards, headphones, keys, notebooks, pens and chargers every day. Finding them depends on scrolling through messages and asking at counters.</p>
+    </div>
+    <div class="compare reveal">
+      <div>
+        <h3><svg class="ic" style="color:var(--bad)"><use href="#i-msg"/></svg>Traditional approach</h3>
+        <ul class="clean bad">
+          <li>Announcements are scattered across WhatsApp groups, notice boards and manual registers.</li>
+          <li>Messages get buried within hours. Nobody can search old ones reliably.</li>
+          <li>Same item is written many ways (“ID card”, “id-card”, “Id Card”).</li>
+          <li>No record of where or when an item was found, or whether it was returned.</li>
+          <li>Checking every entry by hand means effort grows with every new report.</li>
+        </ul>
+      </div>
+      <div>
+        <h3><svg class="ic" style="color:var(--brand)"><use href="#i-tree"/></svg>CampusTrace</h3>
+        <ul class="clean good">
+          <li>One structured record per report: name, category, location, date, description, unique ID.</li>
+          <li>Item names are normalised (lower case, single spaces), so spelling variants of case and spacing match.</li>
+          <li>Names are indexed in a <b>Trie</b>: suggestions appear after each typed character.</li>
+          <li>Search cost depends on the <b>length of what you type</b>, not on the total number of reports.</li>
+          <li>Returned items leave the index automatically; history is kept in the record list.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="stat-row reveal">
+      <div class="card flat"><div class="big">O(P)</div><div class="muted small">to reach a prefix of length P, regardless of dataset size</div></div>
+      <div class="card flat"><div class="big">1 node</div><div class="muted small">per shared prefix: “pen”, “pencil”, “pendant” reuse p → e → n</div></div>
+      <div class="card flat"><div class="big">0 servers</div><div class="muted small">static site with LocalStorage; works on GitHub Pages or offline</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== C. WHY TRIE ===================== -->
+<section class="block alt" id="why-trie">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="num">02 — DATA STRUCTURE</span>
+      <h2>Why a Trie (Prefix Tree)?</h2>
+      <p class="lead">A Trie stores strings character by character. Each path from the root spells a prefix, so every word sharing a beginning shares the same nodes. Searching for what a student has typed so far is simply walking down that path.</p>
+    </div>
+    <div class="concept">
+      <div class="diagram reveal">
+        <svg class="dg" viewBox="0 0 560 262" role="img" aria-label="Annotated Trie storing wallet, watch, water, key and keys">
+          <path class="e hl" d="M40 140 C70 140 70 90 100 90"/><path class="e hl" d="M100 90 H160"/>
+          <path class="e" d="M160 90 C190 90 190 40 220 40"/><path class="e" d="M220 40 H280"/><path class="e" d="M280 40 H340"/><path class="e" d="M340 40 H400"/>
+          <path class="e" d="M160 90 C190 90 190 128 220 128"/><path class="e" d="M220 128 C250 128 250 104 280 104"/><path class="e" d="M280 104 H340"/>
+          <path class="e" d="M220 128 C250 128 250 156 280 156"/><path class="e" d="M280 156 H340"/>
+          <path class="e" d="M40 140 C70 140 70 214 100 214"/><path class="e" d="M100 214 H160"/><path class="e" d="M160 214 H220"/><path class="e" d="M220 214 H280"/>
+          <g class="root"><circle cx="40" cy="140" r="17"/><text x="40" y="140" style="font-size:10px">root</text></g>
+          <g class="hl"><circle cx="100" cy="90" r="14"/><text x="100" y="90">w</text></g>
+          <g class="hl"><circle cx="160" cy="90" r="14"/><text x="160" y="90">a</text></g>
+          <g><circle cx="220" cy="40" r="14"/><text x="220" y="40">l</text></g><g><circle cx="280" cy="40" r="14"/><text x="280" y="40">l</text></g><g><circle cx="340" cy="40" r="14"/><text x="340" y="40">e</text></g>
+          <g class="term"><circle class="ring" cx="400" cy="40" r="18"/><circle cx="400" cy="40" r="14"/><text x="400" y="40">t</text></g>
+          <g><circle cx="220" cy="128" r="14"/><text x="220" y="128">t</text></g>
+          <g><circle cx="280" cy="104" r="14"/><text x="280" y="104">c</text></g>
+          <g class="term"><circle class="ring" cx="340" cy="104" r="18"/><circle cx="340" cy="104" r="14"/><text x="340" y="104">h</text></g>
+          <g><circle cx="280" cy="156" r="14"/><text x="280" y="156">e</text></g>
+          <g class="term"><circle class="ring" cx="340" cy="156" r="18"/><circle cx="340" cy="156" r="14"/><text x="340" y="156">r</text></g>
+          <g><circle cx="100" cy="214" r="14"/><text x="100" y="214">k</text></g><g><circle cx="160" cy="214" r="14"/><text x="160" y="214">e</text></g>
+          <g class="term"><circle class="ring" cx="220" cy="214" r="18"/><circle cx="220" cy="214" r="14"/><text x="220" y="214">y</text></g>
+          <g class="term"><circle class="ring" cx="280" cy="214" r="18"/><circle cx="280" cy="214" r="14"/><text x="280" y="214">s</text></g>
+          <text class="note" x="424" y="44">wallet</text><text class="note" x="364" y="108">watch</text><text class="note" x="364" y="160">water</text>
+          <text class="note" x="196" y="246">key</text><text class="note" x="270" y="246">keys</text>
+          <text class="note brand" x="70" y="62">shared prefix “wa”</text>
+          <text class="note amber" x="318" y="214">● end-of-word markers</text>
+          <text class="note" x="8" y="176">root: empty string</text>
+          <text class="note" x="168" y="74">edge = one character</text>
+        </svg>
+        <div class="legend"><span><i class="root"></i>Root</span><span><i></i>Child node</span><span><i class="term"></i>End-of-word (terminal)</span><span><i class="visit"></i>Shared prefix path</span></div>
+      </div>
+      <div class="reveal">
+        <dl class="term-list">
+          <dt>Root node</dt><dd>The starting point. It holds no character and represents the empty string.</dd>
+          <dt>Child nodes &amp; character edges</dt><dd>Each node keeps a map from a character to a child. Following edge <code>'w'</code> then <code>'a'</code> spells “wa”.</dd>
+          <dt>End-of-word marker</dt><dd>“key” is a stored item even though “keys” continues below it. The terminal node in CampusTrace stores the <b>report IDs</b> for that item name, so two “pen” reports share one node holding two IDs.</dd>
+          <dt>Shared prefixes</dt><dd>wallet, watch and water all reuse w → a. Common beginnings are stored once.</dd>
+          <dt>Why it is non-linear</dt><dd>Elements are not in a single sequence. A node can branch to many children, so the data forms a hierarchy (a rooted tree), not a line like an array or linked list.</dd>
+          <dt>Why prefixes matter here</dt><dd>Students type the beginning of an item name. The Trie answers “what starts with <i>wa</i>?” by visiting only the <i>wa</i> subtree, which is exactly what autocomplete needs.</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== D. DASHBOARD ===================== -->
+<section class="block" id="dashboard">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="num">03 — LIVE LOST &amp; FOUND DASHBOARD</span>
+      <h2>Report, search and resolve items</h2>
+      <p class="lead">Every report is saved in your browser’s LocalStorage. On page load the Trie is rebuilt from the <b>active</b> reports. Search suggestions come from <code>trie.autocomplete()</code>; matching IDs are then looked up in a hash map.</p>
+    </div>
+    <div class="grid-4 dash-stats">
+      <div class="card flat"><span class="card icon-tile" style="margin:0;padding:0;border:0;box-shadow:none"><svg class="ic"><use href="#i-search"/></svg></span><div><div class="v" id="stat-lost">0</div><div class="l">Active lost</div></div></div>
+      <div class="card flat"><span class="card icon-tile amber" style="margin:0;padding:0;border:0;box-shadow:none"><svg class="ic"><use href="#i-box"/></svg></span><div><div class="v" id="stat-found">0</div><div class="l">Active found</div></div></div>
+      <div class="card flat"><span class="card icon-tile" style="margin:0;padding:0;border:0;box-shadow:none;background:var(--good-soft);color:var(--good)"><svg class="ic"><use href="#i-check"/></svg></span><div><div class="v" id="stat-returned">0</div><div class="l">Returned</div></div></div>
+      <div class="card flat"><span class="card icon-tile" style="margin:0;padding:0;border:0;box-shadow:none"><svg class="ic"><use href="#i-tree"/></svg></span><div><div class="v" id="stat-nodes">0</div><div class="l">Trie nodes</div></div></div>
+    </div>
+    <div class="dash">
+      <form class="card" id="report-form" autocomplete="off">
+        <h3>New report</h3>
+        <div class="row seg" role="radiogroup" aria-label="Report type">
+          <input type="radio" name="f-type" id="t-lost" value="lost" checked><label for="t-lost">I lost an item</label>
+          <input type="radio" name="f-type" id="t-found" value="found"><label for="t-found">I found an item</label>
+        </div>
+        <div class="row"><label class="lbl" for="f-name">Item name</label><input type="text" id="f-name" maxlength="40" placeholder="e.g. water bottle" required></div>
+        <div class="row grid-2" style="gap:10px">
+          <div><label class="lbl" for="f-category">Category</label>
+            <select id="f-category"><option>Electronics</option><option>Stationery</option><option>Personal</option><option>Accessories</option><option>Documents</option><option>Clothing</option><option>Other</option></select></div>
+          <div><label class="lbl" for="f-date">Date</label><input type="date" id="f-date" required></div>
+        </div>
+        <div class="row"><label class="lbl" for="f-location">Campus location</label>
+          <input type="text" id="f-location" list="locations" placeholder="e.g. Main Library" required>
+          <datalist id="locations"><option value="Main Library"><option value="Cafeteria"><option value="Computer Lab 1"><option value="Computer Lab 3"><option value="Classroom A-110"><option value="Classroom B-204"><option value="Sports Ground"><option value="Admin Block"><option value="Parking area — Gate 2"></datalist></div>
+        <div class="row"><label class="lbl" for="f-desc">Description</label><textarea id="f-desc" maxlength="240" placeholder="Colour, brand, distinguishing marks…"></textarea></div>
+        <button class="btn primary" type="submit" style="width:100%;justify-content:center">Save report &amp; insert into Trie</button>
+        <p class="muted small" style="margin:12px 0 0">Item names are normalised: lower case, trimmed, single spaces.</p>
+      </form>
+      <div>
+        <div class="search-wrap">
+          <svg class="ic lead"><use href="#i-search"/></svg>
+          <input type="search" id="search-input" placeholder="Search items — try “pen”, “wa”, “h”" aria-label="Search items" aria-autocomplete="list" aria-controls="suggestions">
+          <ul id="suggestions" role="listbox" hidden></ul>
+        </div>
+        <div class="toolbar">
+          <button type="button" class="chip-btn on" data-filter-type="all">All</button>
+          <button type="button" class="chip-btn" data-filter-type="lost">Lost</button>
+          <button type="button" class="chip-btn" data-filter-type="found">Found</button>
+          <select id="filter-status" aria-label="Status filter"><option value="active">Active only</option><option value="returned">Returned only</option><option value="all">All statuses</option></select>
+          <span class="spacer"></span>
+          <button type="button" class="btn sm ghost" id="visualize-search"><svg class="ic"><use href="#i-tree"/></svg>Visualise this search</button>
+          <button type="button" class="btn sm danger-ghost" id="reset-demo"><svg class="ic"><use href="#i-reset"/></svg>Reset demo data</button>
+        </div>
+        <div id="search-info" aria-live="polite"></div>
+        <div id="report-list"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== E. VISUALIZER ===================== -->
+<section class="block alt" id="visualizer">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="num">04 — INTERACTIVE TRIE VISUALIZER</span>
+      <h2>Watch the Trie work, one character at a time</h2>
+      <p class="lead">The diagram is drawn from the actual <code>TrieNode</code> objects in <code>js/trie.js</code>. Every highlighted step comes from following a real child pointer. The visualizer has its own copy of the Trie, so experiments here do not change your dashboard reports.</p>
+    </div>
+    <div id="viz-app">
+      <div class="viz-controls">
+        <input type="text" id="viz-input" value="pen" maxlength="30" aria-label="Word or prefix for the visualizer">
+        <button class="btn sm primary" id="viz-prefix" type="button">Prefix / Autocomplete</button>
+        <button class="btn sm ghost" id="viz-search" type="button">Exact search</button>
+        <button class="btn sm ghost" id="viz-insert" type="button">Insert</button>
+        <button class="btn sm danger-ghost" id="viz-delete" type="button">Delete one report</button>
+        <button class="btn sm ghost" id="viz-traverse" type="button">Traverse all</button>
+        <button class="btn sm ghost" id="viz-load-demo" type="button">Reload demo words</button>
+      </div>
+      <div class="viz">
+        <div>
+          <div class="viz-canvas"><svg id="viz-svg" role="img" aria-label="Trie diagram"></svg></div>
+          <div class="legend"><span><i class="root"></i>Root</span><span><i class="term"></i>End of word</span><span><i class="cur"></i>Current node</span><span><i class="visit"></i>Visited</span><span><i class="match"></i>Match</span><span><i class="new"></i>Newly created</span><span><i class="doom"></i>To be pruned</span><span>Amber badge = number of reports sharing a name</span></div>
+          <div class="player">
+            <button class="btn sm primary" id="viz-play" type="button"><span class="when-paused"><svg class="ic"><use href="#i-play"/></svg> Play</span><span class="when-playing"><svg class="ic"><use href="#i-pause"/></svg> Pause</span></button>
+            <button class="btn sm ghost" id="viz-step-btn" type="button"><svg class="ic"><use href="#i-step"/></svg>Step</button>
+            <button class="btn sm ghost" id="viz-reset" type="button"><svg class="ic"><use href="#i-reset"/></svg>Reset</button>
+            <label class="small muted" for="viz-speed" style="margin-left:6px">Speed</label>
+            <input type="range" id="viz-speed" min="100" max="2000" value="1450" step="50">
+          </div>
+        </div>
+        <aside class="viz-side">
+          <div class="card">
+            <div class="counter-grid">
+              <div><b id="viz-visited">0</b><span>Nodes visited</span></div>
+              <div><b id="viz-step">—</b><span>Step</span></div>
+              <div><b id="viz-nodes">0</b><span>Trie nodes</span></div>
+              <div><b id="viz-words">0</b><span>Words / reports</span></div>
+            </div>
+          </div>
+          <div class="card"><div class="small muted" style="font-weight:700">Current step</div><div id="viz-message" aria-live="polite">Ready.</div></div>
+          <div class="card" id="viz-result"></div>
+          <div class="card"><div class="small muted" style="font-weight:700;margin-bottom:6px">Operation log</div><ol id="viz-log"></ol></div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== F. SCENARIO ===================== -->
+<section class="block" id="scenario-sec">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="num">05 — DEMONSTRATION SCENARIO</span>
+      <h2>Duplicates, returns and safe pruning</h2>
+      <p class="lead">Preloaded names: <code>pen, pen, pencil, pendant, phone, charger, wallet, watch, water bottle, keys, headphones, id card</code>. Click the steps in order. Each one runs in the visualizer above and logs the real result below.</p>
+    </div>
+    <div class="scenario" id="scenario">
+      <div id="scenario-steps"></div>
+      <div class="card">
+        <h3>What the Trie actually returned</h3>
+        <ol id="scenario-output"></ol>
+        <p class="muted small" style="margin-top:14px">Expected: searching “pen” returns both pen reports, pencil and pendant. Returning one pen keeps the other searchable. Removing both pens prunes nothing, because p → e → n is still used by pencil and pendant. Deleting pendant removes only d → a → n → t.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== G. OPERATIONS ===================== -->
+<section class="block alt" id="operations">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="num">06 — MAIN OPERATIONS</span>
+      <h2>Six operations, explained and runnable</h2>
+      <p class="lead">L = length of the word, P = length of the prefix, Σ = alphabet size, N = total nodes. The C++17 snippets come from <code>cpp/campustrace.cpp</code>.</p>
+    </div>
+    <div data-tabs>
+      <div class="tabs-list" role="tablist">
+        <button role="tab" aria-selected="true" aria-controls="op-insert" type="button">1. Insertion</button>
+        <button role="tab" aria-selected="false" aria-controls="op-search" type="button">2. Exact search</button>
+        <button role="tab" aria-selected="false" aria-controls="op-prefix" type="button">3. Prefix search</button>
+        <button role="tab" aria-selected="false" aria-controls="op-auto" type="button">4. Autocomplete</button>
+        <button role="tab" aria-selected="false" aria-controls="op-delete" type="button">5. Deletion</button>
+        <button role="tab" aria-selected="false" aria-controls="op-traverse" type="button">6. Traversal</button>
+      </div>
+
+      <div class="op-panel" id="op-insert" role="tabpanel">
+        <div class="card">
+          <h3>Insertion</h3>
+          <p>Add an item name and its report ID. Reuse existing nodes for characters already present and create nodes only where the path ends.</p>
+          <ol><li>Normalise the name.</li><li>Start at the root.</li><li>For each character: if no child edge exists, create a node; move to the child.</li><li>At the last node, add the report ID to its ID set (this marks the end of the word).</li></ol>
+          <p class="small"><b>Visual example:</b> inserting “pens” after “pen” reuses p → e → n and creates only <code>s</code>.</p>
+          <button class="btn sm ghost" type="button" onclick="document.getElementById('viz-input').value='pens';CT.viz.opInsert('pens');document.getElementById('visualizer').scrollIntoView({behavior:'smooth'})"><svg class="ic"><use href="#i-play"/></svg>Run “pens” in visualizer</button>
+          <div class="cx-row"><div class="cx-box"><b>O(L)</b><span>Time</span></div><div class="cx-box"><b>≤ L new nodes</b><span>Extra space</span></div></div>
+        </div>
+        <div>
+<pre class="code"><span class="c">// Pseudocode</span>
+INSERT(word, id):
+  node ← root
+  <span class="k">for each</span> ch <span class="k">in</span> normalize(word):
+    <span class="k">if</span> ch ∉ node.children:
+      node.children[ch] ← new TrieNode
+    node ← node.children[ch]
+  node.ids.add(id)        <span class="c">// end-of-word marker</span></pre>
+<pre class="code"><span class="t">void</span> Trie::insert(<span class="k">const</span> std::<span class="t">string</span>&amp; raw, <span class="k">const</span> std::<span class="t">string</span>&amp; id) {
+    std::<span class="t">string</span> word = normalize(raw);
+    <span class="k">if</span> (word.empty()) <span class="k">return</span>;
+    TrieNode* node = root.get();
+    <span class="k">for</span> (<span class="t">char</span> ch : word) {
+        <span class="k">auto</span>&amp; child = node-&gt;children[ch];      <span class="c">// creates empty slot if absent</span>
+        <span class="k">if</span> (!child) { child = std::make_unique&lt;TrieNode&gt;(); ++nodeCount; }
+        node = child.get();
+    }
+    node-&gt;ids.insert(id);
+}</pre>
+        </div>
+      </div>
+
+      <div class="op-panel" id="op-search" role="tabpanel" hidden>
+        <div class="card">
+          <h3>Exact search</h3>
+          <p>Is this exact item name stored? If yes, which reports use it?</p>
+          <ol><li>Normalise the query and start at the root.</li><li>Follow the edge for each character. If an edge is missing, the word is not stored.</li><li>At the last character, the word exists only if the node holds report IDs.</li></ol>
+          <p class="small"><b>Visual example:</b> “pen” follows p → e → n and finds two IDs. “pe” reaches a node with no IDs, so it is only a prefix.</p>
+          <button class="btn sm ghost" type="button" onclick="document.getElementById('viz-input').value='pen';CT.viz.opSearch('pen');document.getElementById('visualizer').scrollIntoView({behavior:'smooth'})"><svg class="ic"><use href="#i-play"/></svg>Run “pen” in visualizer</button>
+          <div class="cx-row"><div class="cx-box"><b>O(L)</b><span>Time</span></div><div class="cx-box"><b>O(1)</b><span>Extra space</span></div></div>
+        </div>
+        <div>
+<pre class="code">SEARCH(word):
+  node ← root
+  <span class="k">for each</span> ch <span class="k">in</span> normalize(word):
+    <span class="k">if</span> ch ∉ node.children: <span class="k">return</span> NOT FOUND
+    node ← node.children[ch]
+  <span class="k">return</span> node.ids <span class="k">if</span> node.ids ≠ ∅ <span class="k">else</span> NOT FOUND</pre>
+<pre class="code"><span class="k">const</span> TrieNode* Trie::walk(<span class="k">const</span> std::<span class="t">string</span>&amp; text) <span class="k">const</span> {
+    <span class="k">const</span> TrieNode* node = root.get();
+    <span class="k">for</span> (<span class="t">char</span> ch : text) {
+        <span class="k">auto</span> it = node-&gt;children.find(ch);
+        <span class="k">if</span> (it == node-&gt;children.end()) <span class="k">return</span> <span class="k">nullptr</span>;
+        node = it-&gt;second.get();
+    }
+    <span class="k">return</span> node;
+}
+std::set&lt;std::<span class="t">string</span>&gt; Trie::search(<span class="k">const</span> std::<span class="t">string</span>&amp; raw) <span class="k">const</span> {
+    <span class="k">const</span> TrieNode* n = walk(normalize(raw));
+    <span class="k">return</span> n ? n-&gt;ids : std::set&lt;std::<span class="t">string</span>&gt;{};
+}</pre>
+        </div>
+      </div>
+
+      <div class="op-panel" id="op-prefix" role="tabpanel" hidden>
+        <div class="card">
+          <h3>Prefix search (startsWith)</h3>
+          <p>Does any stored item begin with this prefix? It is the same walk as exact search, but it succeeds as soon as the path exists.</p>
+          <ol><li>Walk the prefix from the root.</li><li>If every edge exists, return true (the node does not need to be terminal).</li><li>Otherwise return false at the first missing edge.</li></ol>
+          <p class="small"><b>Visual example:</b> “wa” exists (wallet, watch, water bottle). “wz” breaks at <code>'z'</code> after 1 character.</p>
+          <button class="btn sm ghost" type="button" onclick="document.getElementById('viz-input').value='wz';CT.viz.opSearch('wz');document.getElementById('visualizer').scrollIntoView({behavior:'smooth'})"><svg class="ic"><use href="#i-play"/></svg>Run “wz” in visualizer</button>
+          <div class="cx-row"><div class="cx-box"><b>O(P)</b><span>Time</span></div><div class="cx-box"><b>O(1)</b><span>Extra space</span></div></div>
+        </div>
+        <div>
+<pre class="code">STARTS_WITH(prefix):
+  node ← root
+  <span class="k">for each</span> ch <span class="k">in</span> normalize(prefix):
+    <span class="k">if</span> ch ∉ node.children: <span class="k">return</span> FALSE
+    node ← node.children[ch]
+  <span class="k">return</span> TRUE</pre>
+<pre class="code"><span class="t">bool</span> Trie::startsWith(<span class="k">const</span> std::<span class="t">string</span>&amp; raw) <span class="k">const</span> {
+    <span class="k">return</span> walk(normalize(raw)) != <span class="k">nullptr</span>;
+}</pre>
+        </div>
+      </div>
+
+      <div class="op-panel" id="op-auto" role="tabpanel" hidden>
+        <div class="card">
+          <h3>Autocomplete</h3>
+          <p>List every stored item that starts with the typed prefix, with all its report IDs.</p>
+          <ol><li>Walk to the prefix node: O(P).</li><li>Depth-first traverse its subtree, visiting children in alphabetical order.</li><li>Each terminal node visited adds “prefix + path” and its IDs to the results.</li><li>Optionally stop after k suggestions (the dashboard shows 8).</li></ol>
+          <p class="small"><b>Visual example:</b> “pen” → pen (2 reports), pencil, pendant. The phone branch is never visited.</p>
+          <button class="btn sm ghost" type="button" onclick="document.getElementById('viz-input').value='pen';CT.viz.opPrefix('pen');document.getElementById('visualizer').scrollIntoView({behavior:'smooth'})"><svg class="ic"><use href="#i-play"/></svg>Run “pen” in visualizer</button>
+          <div class="cx-row"><div class="cx-box"><b>O(P + V + R)</b><span>Time</span></div><div class="cx-box"><b>O(depth + R)</b><span>Stack + output</span></div></div>
+          <p class="small muted">V = descendant nodes visited, R = report references returned.</p>
+        </div>
+        <div>
+<pre class="code">AUTOCOMPLETE(prefix):
+  node ← walk(prefix);  <span class="k">if</span> node = NULL: <span class="k">return</span> []
+  results ← []
+  DFS(node, prefix)
+  <span class="k">return</span> results
+
+DFS(node, word):
+  <span class="k">if</span> node.ids ≠ ∅: results.append((word, node.ids))
+  <span class="k">for each</span> (ch, child) <span class="k">in</span> node.children <span class="c">// sorted</span>:
+    DFS(child, word + ch)</pre>
+<pre class="code"><span class="t">void</span> Trie::collect(<span class="k">const</span> TrieNode* node, std::<span class="t">string</span>&amp; word,
+                   std::vector&lt;Match&gt;&amp; out) <span class="k">const</span> {
+    <span class="k">if</span> (!node-&gt;ids.empty()) out.push_back({word, node-&gt;ids});
+    <span class="k">for</span> (<span class="k">const auto</span>&amp; kv : node-&gt;children) {  <span class="c">// std::map is sorted</span>
+        word.push_back(kv.first);
+        collect(kv.second.get(), word, out);
+        word.pop_back();
+    }
+}</pre>
+        </div>
+      </div>
+
+      <div class="op-panel" id="op-delete" role="tabpanel" hidden>
+        <div class="card">
+          <h3>Deletion (one report, safe pruning)</h3>
+          <p>Remove one report ID when an item is returned or deleted. Then delete nodes that no other word needs.</p>
+          <ol><li>Walk to the word’s terminal node. Stop if the word or ID is missing.</li><li>Remove that report ID. If other IDs remain (a duplicate name), stop.</li><li>Otherwise move upward: while the node has no IDs and no children, detach it from its parent.</li><li>Stop at the first node that is terminal or still has another child.</li></ol>
+          <p class="small"><b>Visual example:</b> deleting “pendant” prunes d, a, n, t. The shared p → e → n path stays for pen and pencil.</p>
+          <button class="btn sm ghost" type="button" onclick="document.getElementById('viz-input').value='pendant';CT.viz.opDelete('pendant');document.getElementById('visualizer').scrollIntoView({behavior:'smooth'})"><svg class="ic"><use href="#i-play"/></svg>Run “pendant” in visualizer</button>
+          <div class="cx-row"><div class="cx-box"><b>O(L)</b><span>Time</span></div><div class="cx-box"><b>frees ≤ L nodes</b><span>Space</span></div></div>
+        </div>
+        <div>
+<pre class="code">REMOVE(word, id):
+  node ← walk(word)
+  <span class="k">if</span> node = NULL <span class="k">or</span> id ∉ node.ids: <span class="k">return</span> FALSE
+  node.ids.remove(id)
+  <span class="k">while</span> node ≠ root <span class="k">and</span> node.ids = ∅ <span class="k">and</span> node.children = ∅:
+    parent ← node.parent
+    parent.children.remove(node.char)   <span class="c">// prune</span>
+    node ← parent
+  <span class="k">return</span> TRUE</pre>
+<pre class="code"><span class="c">// Recursive version: returns true if the caller should delete this child.</span>
+<span class="t">bool</span> Trie::removeRec(TrieNode* node, <span class="k">const</span> std::<span class="t">string</span>&amp; w, std::<span class="t">size_t</span> i,
+                     <span class="k">const</span> std::<span class="t">string</span>&amp; id, <span class="t">bool</span>&amp; removed) {
+    <span class="k">if</span> (i == w.size()) {
+        removed = node-&gt;ids.erase(id) &gt; 0;
+    } <span class="k">else</span> {
+        <span class="k">auto</span> it = node-&gt;children.find(w[i]);
+        <span class="k">if</span> (it == node-&gt;children.end()) <span class="k">return</span> <span class="k">false</span>;
+        <span class="k">if</span> (removeRec(it-&gt;second.get(), w, i + 1, id, removed)) {
+            node-&gt;children.erase(it);   <span class="c">// unique_ptr frees the node</span>
+            --nodeCount;
+        }
+    }
+    <span class="k">return</span> removed &amp;&amp; node != root.get()
+        &amp;&amp; node-&gt;ids.empty() &amp;&amp; node-&gt;children.empty();
+}</pre>
+        </div>
+      </div>
+
+      <div class="op-panel" id="op-traverse" role="tabpanel" hidden>
+        <div class="card">
+          <h3>Traversal</h3>
+          <p>Visit every node to list all stored item names in alphabetical order. Used for reports, exports and debugging.</p>
+          <ol><li>Start a depth-first (pre-order) traversal at the root with an empty word.</li><li>Output the current word if the node is terminal.</li><li>Recurse into children in sorted character order, appending the edge character.</li></ol>
+          <p class="small"><b>Visual example:</b> the demo Trie lists charger, headphones, id card, keys, pen, pencil, pendant, phone, wallet, watch, water bottle.</p>
+          <button class="btn sm ghost" type="button" onclick="CT.viz.opTraverse();document.getElementById('visualizer').scrollIntoView({behavior:'smooth'})"><svg class="ic"><use href="#i-play"/></svg>Run traversal in visualizer</button>
+          <div class="cx-row"><div class="cx-box"><b>O(N + R)</b><span>Time</span></div><div class="cx-box"><b>O(max L)</b><span>Recursion depth</span></div></div>
+        </div>
+        <div>
+<pre class="code">TRAVERSE(node, word):
+  <span class="k">if</span> node.ids ≠ ∅: output(word, node.ids)
+  <span class="k">for each</span> (ch, child) <span class="k">in</span> sorted(node.children):
+    TRAVERSE(child, word + ch)</pre>
+<pre class="code">std::vector&lt;Match&gt; Trie::all() <span class="k">const</span> {
+    std::vector&lt;Match&gt; out;
+    std::<span class="t">string</span> word;
+    collect(root.get(), word, out);   <span class="c">// same DFS, starting at root</span>
+    <span class="k">return</span> out;
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== H. COMPLEXITY ===================== -->
+<section class="block" id="complexity">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="num">07 — ALGORITHM COMPLEXITY</span>
+      <h2>What each operation costs, and why</h2>
+      <p class="lead"><b>L</b> = length of the word. <b>P</b> = length of the prefix. <b>V</b> = descendant nodes visited below the prefix node. <b>R</b> = report references returned. With a hash map or fixed array of children, each edge lookup is O(1) on average. With a balanced map (as in the C++ version) it is O(log Σ), where Σ is at most the alphabet size (a small constant).</p>
+    </div>
+    <div class="grid-2">
+      <div class="table-wrap reveal">
+        <table>
+          <thead><tr><th>Operation</th><th>Time</th><th>Why</th></tr></thead>
+          <tbody>
+            <tr><td>Insertion</td><td><code>O(L)</code></td><td>One step per character; at most L new nodes.</td></tr>
+            <tr><td>Exact search</td><td><code>O(L)</code></td><td>One edge lookup per character.</td></tr>
+            <tr><td>Prefix lookup</td><td><code>O(P)</code></td><td>Walk only the prefix.</td></tr>
+            <tr><td>Deletion</td><td><code>O(L)</code></td><td>Walk down, then prune at most L nodes on the way back.</td></tr>
+            <tr class="hl"><td>Autocomplete</td><td><code>O(P + V + R)</code></td><td>Walk the prefix, visit V subtree nodes, copy R IDs.</td></tr>
+            <tr><td>Full traversal</td><td><code>O(N + R)</code></td><td>Every node once.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card reveal">
+        <h3>Space considerations</h3>
+        <p>Memory depends on the <b>number of allocated nodes</b> and on how each node stores its children.</p>
+        <ul class="clean">
+          <li>Worst case: no shared prefixes, so total nodes = sum of all word lengths.</li>
+          <li>Shared prefixes reduce nodes: “pen”, “pencil”, “pendant” need 10 nodes, not 16.</li>
+          <li>A fixed array of 26+ child pointers per node is fast but wastes memory when most slots are empty.</li>
+          <li>A hash map or balanced map (used here) allocates only existing children but has per-entry overhead.</li>
+          <li>Duplicate names add only an ID to an existing node, not new nodes.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 style="margin-top:48px" class="reveal">Comparison with other data structures</h3>
+    <p class="muted reveal">n = number of stored names, L = name length, P = prefix length, k = number of matches.</p>
+    <div class="table-wrap reveal">
+      <table>
+        <thead><tr><th>Structure</th><th>Prefix search</th><th>Exact search</th><th>Insert</th><th>Advantages</th><th>Disadvantages</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td><b>Trie</b></td><td><code>O(P + V + R)</code></td><td><code>O(L)</code></td><td><code>O(L)</code></td><td>Cost does not grow with n. Natural autocomplete; alphabetical order for free.</td><td>Many small nodes give high memory overhead; prefix-only matching.</td></tr>
+          <tr><td>Unsorted array</td><td><code>O(n·P)</code></td><td><code>O(n·L)</code></td><td><code>O(1)</code> amortised</td><td>Simplest; compact; cache-friendly; fast for small n.</td><td>Every search scans everything.</td></tr>
+          <tr><td>Sorted array + binary search</td><td><code>O(P log n + k)</code></td><td><code>O(L log n)</code></td><td><code>O(n)</code></td><td>Compact; prefix range found by binary search.</td><td>Insert/delete shift elements.</td></tr>
+          <tr><td>Linked list</td><td><code>O(n·P)</code></td><td><code>O(n·L)</code></td><td><code>O(1)</code></td><td>Cheap insert/delete at a known position.</td><td>Linear search; poor cache locality.</td></tr>
+          <tr><td>Hash table</td><td>not supported (needs scan)</td><td><code>O(L)</code> average</td><td><code>O(L)</code> average</td><td>Excellent exact lookups.</td><td>Hashing destroys order and prefixes, so autocomplete needs a full scan.</td></tr>
+          <tr><td>Balanced BST</td><td><code>O(L log n + k)</code></td><td><code>O(L log n)</code></td><td><code>O(L log n)</code></td><td>Ordered; prefix range queries possible.</td><td>Compares whole strings at each level; slower than a Trie for long n.</td></tr>
+          <tr><td>Radix tree</td><td><code>O(P + V + R)</code></td><td><code>O(L)</code></td><td><code>O(L)</code></td><td>Trie with single-child chains merged: far fewer nodes.</td><td>More complex insert/delete (edge splitting and merging).</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== I. BENCHMARK ===================== -->
+<section class="block alt" id="benchmark">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="num">08 — PERFORMANCE ANALYSIS</span>
+      <h2>Measured in your browser, not claimed</h2>
+      <p class="lead">Synthetic item names are generated from a fixed seed, so every run uses identical data. Each method runs repeatedly and the <b>median</b> time is shown. Both methods must return the same IDs. Results depend on your device, browser and prefix. Short, common prefixes favour the linear scan more than you might expect.</p>
+    </div>
+    <div id="bench-app" class="card">
+      <div class="bench-form">
+        <fieldset><legend>Dataset sizes</legend>
+          <div class="check-pills">
+            <label><input type="checkbox" name="bench-size" value="100" checked>100</label>
+            <label><input type="checkbox" name="bench-size" value="1000" checked>1,000</label>
+            <label><input type="checkbox" name="bench-size" value="10000" checked>10,000</label>
+            <label><input type="checkbox" name="bench-size" value="50000" checked>50,000</label>
+          </div>
+        </fieldset>
+        <div class="field"><label class="lbl" for="bench-query">Prefix</label><input type="text" id="bench-query" value="blue wa"></div>
+        <div class="field"><label class="lbl" for="bench-trials">Trials per method</label>
+          <select id="bench-trials"><option value="11">11</option><option value="21" selected>21</option><option value="51">51</option></select></div>
+        <button class="btn primary" id="bench-run" type="button"><svg class="ic"><use href="#i-chart"/></svg>Run benchmark</button>
+      </div>
+      <p class="small muted" style="margin:12px 0 0">Sample generated names: <span id="bench-sample"></span></p>
+      <div id="bench-status" aria-live="polite">Press “Run benchmark”. Building 50,000 records takes a moment.</div>
+      <div class="grid-2" style="align-items:start">
+        <div>
+          <div class="chart-legend"><span><i style="background:var(--series-trie)"></i>Trie prefix search</span><span><i style="background:var(--series-linear)"></i>Linear array scan</span></div>
+          <svg id="bench-chart" viewBox="0 0 640 300" role="img" aria-label="Median search time per dataset size"><text x="320" y="150" text-anchor="middle" style="fill:var(--ink-3);font:14px var(--font-body)">Chart appears after the first run</text></svg>
+        </div>
+        <div class="small">
+          <p><b>How to read this.</b> The Trie walks P nodes, then visits only the matching subtree. The linear scan compares the prefix against <i>every</i> record, so its work grows with n. Building the Trie is a one-time cost, paid when reports are inserted.</p>
+          <p class="muted">“Linear work” counts characters compared. “Trie work” counts nodes visited. Both are counted inside the measured functions.</p>
+        </div>
+      </div>
+      <div class="table-wrap" style="margin-top:16px">
+        <table id="bench-table">
+          <thead><tr><th>Records</th><th>Trie build</th><th>Trie median</th><th>Linear median</th><th>Linear ÷ Trie</th><th>Trie work</th><th>Linear work</th><th>Results</th><th>Trie nodes</th><th>Same results?</th></tr></thead>
+          <tbody><tr><td colspan="10" class="muted">No measurements yet.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== J. ARCHITECTURE ===================== -->
+<section class="block" id="architecture">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="num">09 — SYSTEM ARCHITECTURE</span>
+      <h2>From a keystroke to a result card</h2>
+      <p class="lead">Click a component to see what it does and which file implements it.</p>
+    </div>
+    <div class="arch">
+      <div class="arch-flow">
+        <button class="arch-step" type="button"><span class="ix">1</span><span>User Interface<small>Forms, search box, filters</small></span>
+          <template><h3>User Interface</h3><p>The HTML dashboard collects reports (name, type, category, location, date, description) and the search query. Each keystroke fires an <code>input</code> event.</p><p class="small muted">Files: <code>index.html</code>, <code>css/style.css</code>, <code>js/app.js</code></p></template></button>
+        <div class="arch-arrow"><svg class="ic"><use href="#i-down"/></svg></div>
+        <button class="arch-step" type="button"><span class="ix">2</span><span>Input Normalization<small>lowercase · trim · single spaces</small></span>
+          <template><h3>Input Normalization</h3><p><code>normalize()</code> lowercases the text, trims it and collapses repeated spaces. “  Water   BOTTLE ” and “water bottle” become the same key, so the Trie path is identical.</p><p class="small muted">File: <code>js/trie.js</code></p></template></button>
+        <div class="arch-arrow"><svg class="ic"><use href="#i-down"/></svg></div>
+        <button class="arch-step core" type="button"><span class="ix">3</span><span>Trie Data Structure<small>TrieNode · Map children · Set of IDs</small></span>
+          <template><h3>Trie Data Structure</h3><p>The in-memory index. Built on page load from active LocalStorage records; updated in place on insert, return and delete. Stores only names and IDs, not full records.</p><p class="small muted">File: <code>js/trie.js</code> (classes <code>TrieNode</code>, <code>Trie</code>)</p></template></button>
+        <div class="arch-arrow"><svg class="ic"><use href="#i-down"/></svg></div>
+        <button class="arch-step" type="button"><span class="ix">4</span><span>Prefix Search / Exact Search<small>autocomplete() · search()</small></span>
+          <template><h3>Prefix / Exact Search</h3><p>Typing calls <code>autocomplete(prefix, 8)</code> for suggestions and <code>prefixIds(prefix)</code> for the result list. Both walk P nodes, then DFS the subtree.</p></template></button>
+        <div class="arch-arrow"><svg class="ic"><use href="#i-down"/></svg></div>
+        <button class="arch-step" type="button"><span class="ix">5</span><span>Matching Item IDs<small>e.g. CT-0001, CT-0002</small></span>
+          <template><h3>Matching Item IDs</h3><p>The Trie returns report IDs, not records. This keeps the index small and lets many reports share one item name.</p></template></button>
+        <div class="arch-arrow"><svg class="ic"><use href="#i-down"/></svg></div>
+        <button class="arch-step" type="button"><span class="ix">6</span><span>Item Records<small>LocalStorage + Map&lt;id, record&gt;</small></span>
+          <template><h3>Item Records</h3><p>Full records are persisted as JSON in LocalStorage under <code>campustrace.records.v1</code>. A <code>Map</code> from ID to record resolves each Trie match in O(1) on average, with no scan.</p></template></button>
+        <div class="arch-arrow"><svg class="ic"><use href="#i-down"/></svg></div>
+        <button class="arch-step" type="button"><span class="ix">7</span><span>Results Dashboard<small>cards, filters, actions</small></span>
+          <template><h3>Results Dashboard</h3><p>Matching records are filtered by type and status and shown as cards. “Mark returned” and “Delete” call <code>trie.remove(name, id)</code>, save, and re-render. The loop is then back at step 1.</p></template></button>
+      </div>
+      <div class="card" id="arch-detail"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== K. LIMITATIONS ===================== -->
+<section class="block alt" id="limitations">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="num">10 — LIMITATIONS &amp; FUTURE WORK</span>
+      <h2>Honest limits, and how to go further</h2>
+    </div>
+    <div class="grid-2">
+      <div class="card reveal">
+        <h3><svg class="ic" style="color:var(--bad)"><use href="#i-alert"/></svg> Current limitations <span class="tag-impl">applies to this build</span></h3>
+        <ul class="clean bad">
+          <li><b>Memory overhead:</b> every character is a separate node object with its own map.</li>
+          <li><b>Spelling mistakes:</b> “walet” finds nothing; the Trie only matches exact prefixes.</li>
+          <li><b>Prefix-only:</b> “bottle” does not find “water bottle” because matching starts at the first character.</li>
+          <li><b>LocalStorage:</b> about 5 MB, per browser and device; clearing site data loses records.</li>
+          <li><b>No multi-user sync:</b> each visitor sees their own data; there is no shared server.</li>
+          <li><b>No ownership verification:</b> anyone can mark an item returned.</li>
+        </ul>
+      </div>
+      <div class="card reveal">
+        <h3><svg class="ic" style="color:var(--amber)"><use href="#i-zap"/></svg> Proposed improvements <span class="tag-future">not implemented</span></h3>
+        <ul class="clean">
+          <li><b>Radix tree compression</b> to merge single-child chains and cut node count.</li>
+          <li><b>Fuzzy search</b> with <b>Levenshtein distance</b> (bounded edit distance while traversing the Trie) to tolerate typos.</li>
+          <li><b>Word-level indexing:</b> insert every word of a name (“water”, “bottle”) to match the middle of names.</li>
+          <li><b>Database integration</b> (e.g. a server with PostgreSQL) for shared, durable records.</li>
+          <li><b>University authentication</b> (campus single sign-on) so reports are tied to real accounts.</li>
+          <li><b>QR-based item identification</b>: stickers that link an item to its owner.</li>
+          <li><b>Secure ownership verification</b>: owner answers private questions about the item before handover.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card reveal" style="margin-top:20px">
+      <h3><svg class="ic" style="color:var(--good)"><use href="#i-check"/></svg> Implemented in this submission <span class="tag-impl">working</span></h3>
+      <p class="small" style="margin:0">Real Trie (insert, search, startsWith, autocomplete, remove with pruning, traversal) · duplicate names via ID sets · LocalStorage persistence with Trie rebuild · full dashboard with filters, return and delete · animated SVG visualizer with play, pause, step, reset and speed · scripted demonstration scenario · measured benchmark · presentation mode · C++17 console program · 19 automated tests.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== L. PRESENTATION ===================== -->
+<section class="block" id="presentation">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="num">11 — PROJECT PRESENTATION</span>
+      <h2>12-slide deck with speaker notes</h2>
+      <p class="lead">Click inside the deck, then use <kbd>←</kbd> <kbd>→</kbd> or <kbd>Space</kbd> to move, <kbd>N</kbd> for speaker notes, and <kbd>F</kbd> for fullscreen.</p>
+    </div>
+    <div class="deck-wrap reveal"><iframe id="deck-frame" src="docs/presentation.html" title="CampusTrace presentation"></iframe></div>
+    <div class="deck-bar">
+      <button class="btn primary" id="deck-fullscreen" type="button"><svg class="ic"><use href="#i-max"/></svg>Fullscreen</button>
+      <a class="btn ghost" href="docs/presentation.html" target="_blank" rel="noopener"><svg class="ic"><use href="#i-present"/></svg>Open in new tab</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== M. TEAM ===================== -->
+<section class="block alt" id="team">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="num">12 — TEAM</span>
+      <h2>Project team</h2>
+      <p class="lead">Dashed fields are editable placeholders. Click one, type, and it saves in this browser. To make the changes permanent for everyone, edit this section in <code>index.html</code>.</p>
+    </div>
+    <div class="grid-3">
+      <div class="card member reveal"><div class="avatar">MA</div><div><h4>Muhammad Ayan</h4><div class="role">Developer · Trie implementation, website, C++ program</div><div class="small muted">Reg. No: <span contenteditable="true" data-edit-key="reg1">[Registration number]</span></div></div></div>
+      <div class="card member reveal"><div class="avatar ph">?</div><div><h4 contenteditable="true" data-edit-key="name2">[Group member name]</h4><div class="role" contenteditable="true" data-edit-key="role2">[Role / contribution]</div><div class="small muted">Reg. No: <span contenteditable="true" data-edit-key="reg2">[Registration number]</span></div></div></div>
+      <div class="card member reveal"><div class="avatar ph">?</div><div><h4 contenteditable="true" data-edit-key="name3">[Group member name]</h4><div class="role" contenteditable="true" data-edit-key="role3">[Role / contribution]</div><div class="small muted">Reg. No: <span contenteditable="true" data-edit-key="reg3">[Registration number]</span></div></div></div>
+    </div>
+    <div class="card course-info reveal" style="margin-top:20px">
+      <dl>
+        <dt>Course</dt><dd contenteditable="true" data-edit-key="course">[Course code and title, e.g. Data Structures &amp; Algorithms]</dd>
+        <dt>Instructor</dt><dd contenteditable="true" data-edit-key="instructor">[Instructor name]</dd>
+        <dt>University</dt><dd contenteditable="true" data-edit-key="university">[University name]</dd>
+        <dt>Department</dt><dd contenteditable="true" data-edit-key="dept">[Department]</dd>
+        <dt>Semester</dt><dd contenteditable="true" data-edit-key="semester">[Semester / section]</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== N. DOWNLOADS ===================== -->
+<section class="block" id="downloads">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="num">13 — DOWNLOADS</span>
+      <h2>Every file in this project</h2>
+      <p class="lead">Each format label shows what the file actually is. The presentation is an HTML slide deck, not PowerPoint; open it in a browser and print to PDF if a PDF is required.</p>
+    </div>
+    <div class="grid-3">
+      <a class="card dl reveal" href="downloads/CampusTrace-source.zip" download><span class="card icon-tile" style="margin:0"><svg class="ic"><use href="#i-box"/></svg></span><div><h4>Complete source code</h4><p>Website, JS, CSS, C++, docs and tests.</p><span class="fmt">ZIP</span></div></a>
+      <a class="card dl reveal" href="cpp/campustrace.cpp" download><span class="card icon-tile" style="margin:0"><svg class="ic"><use href="#i-code"/></svg></span><div><h4>C++17 Trie implementation</h4><p>Menu-driven console program. <code>g++ -std=c++17</code></p><span class="fmt">CPP</span></div></a>
+      <a class="card dl reveal" href="docs/CampusTrace-Report.pdf" download><span class="card icon-tile amber" style="margin:0"><svg class="ic"><use href="#i-file"/></svg></span><div><h4>Project report</h4><p>Full academic report with title page and references.</p><span class="fmt">PDF</span></div></a>
+      <a class="card dl reveal" href="docs/report.md" download><span class="card icon-tile amber" style="margin:0"><svg class="ic"><use href="#i-file"/></svg></span><div><h4>Project report (editable)</h4><p>Same report as Markdown, easy to edit.</p><span class="fmt alt">MD</span></div></a>
+      <a class="card dl reveal" href="docs/presentation.html" download><span class="card icon-tile" style="margin:0"><svg class="ic"><use href="#i-present"/></svg></span><div><h4>Presentation</h4><p>12 slides with speaker notes; single file, works offline.</p><span class="fmt">HTML</span></div></a>
+      <a class="card dl reveal" href="docs/algorithms.md" download><span class="card icon-tile" style="margin:0"><svg class="ic"><use href="#i-layers"/></svg></span><div><h4>Algorithm pseudocode</h4><p>All six operations with complexity.</p><span class="fmt alt">MD</span></div></a>
+      <a class="card dl reveal" href="docs/viva.md" download><span class="card icon-tile" style="margin:0"><svg class="ic"><use href="#i-msg"/></svg></span><div><h4>Viva Q&amp;A</h4><p>Short, accurate answers to 42 likely questions.</p><span class="fmt alt">MD</span></div></a>
+      <a class="card dl reveal" href="docs/demo-script.md" download><span class="card icon-tile" style="margin:0"><svg class="ic"><use href="#i-book"/></svg></span><div><h4>5-minute demo script</h4><p>What to say and click, step by step.</p><span class="fmt alt">MD</span></div></a>
+      <a class="card dl reveal" href="README.md" download><span class="card icon-tile" style="margin:0"><svg class="ic"><use href="#i-file"/></svg></span><div><h4>README</h4><p>Setup, structure, testing and deployment.</p><span class="fmt alt">MD</span></div></a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="container">
+    <span>© <span id="year">2026</span> CampusTrace · Developed by Muhammad Ayan · DSA project</span>
+    <a href="#top">Back to top ↑</a>
+  </div>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/trie.js"></script>
+<script src="js/visualizer.js"></script>
+<script src="js/benchmark.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
