@@ -47,7 +47,7 @@ Scroll to **Demonstration Scenario** and click steps **1 → 6** in order. Point
 
 ## 3:40 – 4:30 · Complexity and performance (slide 10)
 
-> “Insert, search and delete are O(L). Prefix lookup is O(P). Autocomplete is O(P + V + R). I measured real times in the browser on 100 to 50,000 generated records, using the median of repeated trials. For a specific prefix like ‘red water bottle’, the Trie was about 11 to 13 times faster at 50,000 records. For the single letter ‘b’, the linear scan was faster, because the Trie had to visit a huge subtree. So the Trie is not always faster; it is best when the prefix is selective.”
+> “Insert, search and delete are O(L). Prefix lookup is O(P). Autocomplete is O(P + V + R). I measured real times on 100 to 50,000 generated records with the same benchmark code that runs on the website, using the median of repeated trials. For a specific prefix like ‘red water bottle’, the Trie was about 18 times faster at 50,000 records. For the single letter ‘b’, the linear scan was faster, because the Trie had to visit a huge subtree. So the Trie is not always faster; it is best when the prefix is selective.”
 
 (If time allows: in **Benchmark**, type `red water bottle` and click **Run benchmark**.)
 

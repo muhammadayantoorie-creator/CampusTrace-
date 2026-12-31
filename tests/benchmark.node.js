@@ -15,7 +15,7 @@ require(path.join(__dirname, '..', 'js', 'benchmark.js'));
     console.log(`\nPrefix "${q}"`);
     console.table(rows.map(r => ({
       records: r.n, 'trie build ms': +r.build.toFixed(2), 'trie median ms': +r.trieMs.toFixed(4),
-      'linear median ms': +r.linMs.toFixed(4), 'linear/trie': +(r.linMs / r.trieMs).toFixed(1),
+      'linear median ms': +r.linMs.toFixed(4), 'linear/trie': +(r.linMs / r.trieMs).toFixed(2),
       'trie nodes visited': r.trieVisited, 'linear chars compared': r.linChars,
       results: r.results, 'trie nodes': r.trieNodes, 'same results': r.equal
     })));

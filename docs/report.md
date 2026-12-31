@@ -18,7 +18,7 @@
 
 ## Abstract
 
-Lost-and-found on a university campus usually depends on chat groups, notice boards and paper registers. These channels are scattered and cannot be searched. As more items are reported, finding a match takes more effort. CampusTrace is a web-based lost-and-found system that stores every report as a structured record and indexes item names in a **Trie (prefix tree)**, a non-linear data structure. A Trie lets the system suggest matching items after each typed character: reaching a prefix of length P takes O(P) steps, independent of the number of stored reports. The project implements insertion, exact search, prefix search, autocomplete, deletion with safe pruning, and traversal, in both JavaScript (for the website) and C++17 (as a console program). Duplicate item names are supported by storing a set of report IDs at each terminal node. The website includes a working dashboard with LocalStorage persistence, an animated SVG visualizer of the real Trie, a guided demonstration scenario, and an in-browser benchmark against a linear array scan. Tests show correct behaviour in all required cases (19 JavaScript tests and 13 C++ tests passed). Measurements show the Trie is up to about 13 times faster than a linear scan for a selective prefix on 50,000 records, but slower for a one-letter prefix that matches a fifth of the data. Memory overhead, lack of typo tolerance and prefix-only matching are discussed, together with improvements such as radix trees and fuzzy search.
+Lost-and-found on a university campus usually depends on chat groups, notice boards and paper registers. These channels are scattered and cannot be searched. As more items are reported, finding a match takes more effort. CampusTrace is a web-based lost-and-found system that stores every report as a structured record and indexes item names in a **Trie (prefix tree)**, a non-linear data structure. A Trie lets the system suggest matching items after each typed character: reaching a prefix of length P takes O(P) steps, independent of the number of stored reports. The project implements insertion, exact search, prefix search, autocomplete, deletion with safe pruning, and traversal, in both JavaScript (for the website) and C++17 (as a console program). Duplicate item names are supported by storing a set of report IDs at each terminal node. The website includes a working dashboard with LocalStorage persistence, an animated SVG visualizer of the real Trie, a guided demonstration scenario, and an in-browser benchmark against a linear array scan. Tests show correct behaviour in all required cases (19 JavaScript tests and 13 C++ tests passed). Measurements show the Trie is about 18 times faster than a linear scan for a selective prefix on 50,000 records, but about 13 times slower for a one-letter prefix that matches a fifth of the data. Memory overhead, lack of typo tolerance and prefix-only matching are discussed, together with improvements such as radix trees and fuzzy search.
 
 ---
 
@@ -245,45 +245,45 @@ All **19 of 19 tests passed** (Node v24.15.0):
 Compiled with MinGW g++ 6.3.0 using `-std=c++17 -Wall -Wextra -O2`, with **no warnings**. **13 of 13 checks passed**. They cover the empty Trie, empty input, the pen prefix, duplicates, case and spaces, prefix versus word, nonexistent words, returning one and then both pens, the unchanged node count, pruning exactly 4 nodes for pendant, deleting nonexistent reports, and full pruning to the root.
 
 ### 11.3 Browser tests
-Automated end-to-end checks in headless Google Chrome (`tests/browser.check.js`): **37 of 37 checks passed**. They cover the dashboard, persistence, the visualizer, the scenario, the benchmark, presentation navigation, every local link and download, responsive layouts, dark mode and the browser console.
+Automated end-to-end checks in headless Google Chrome (`tests/browser.check.js`): **39 of 39 checks passed**. They cover the dashboard, persistence, the visualizer, the scenario, the benchmark, presentation navigation, every local link and download, responsive layouts, dark mode and the browser console.
 
 ### 11.4 Performance benchmark (actual measurements)
-Setup: seeded synthetic names (e.g. “blue water bottle pro 512”), 21 trials per method after 3 warm-up runs, median reported, Node v24.15.0 on the development laptop. Both methods returned **identical result sets in every case**. Times are in milliseconds.
+Setup: seeded synthetic names (e.g. “blue water bottle pro 512”), 3 warm-up runs, then 21 timed trials per method. Browsers coarsen `performance.now()`, so each trial repeats the call until it lasts at least 2 ms and reports **time per call**. The table shows the median of the 21 trials, measured with Node v24.15.0 on the development laptop (`node tests/benchmark.node.js`). Both methods returned **identical result sets in every case**. Times are in milliseconds per search.
 
 **Prefix “red water bottle” (selective)**
 
 | Records | Trie build | Trie median | Linear median | Linear ÷ Trie | Trie nodes visited | Linear chars compared | Results |
 |---|---|---|---|---|---|---|---|
-| 100 | 0.53 | 0.0042 | 0.0265 | 6.3× | 5 | 120 | 0 |
-| 1,000 | 3.56 | 0.0144 | 0.0162 | 1.1× | 29 | 1,209 | 2 |
-| 10,000 | 23.59 | 0.0598 | 0.4767 | 8.0× | 83 | 12,026 | 27 |
-| 50,000 | 160.00 | 0.0495 | 0.6465 | 13.1× | 184 | 59,465 | 115 |
+| 100 | 0.52 | 0.0009 | 0.0012 | 1.3× | 5 | 120 | 0 |
+| 1,000 | 2.56 | 0.0035 | 0.0100 | 2.9× | 29 | 1,209 | 2 |
+| 10,000 | 33.15 | 0.0162 | 0.1206 | 7.4× | 83 | 12,026 | 27 |
+| 50,000 | 218.03 | 0.0368 | 0.6577 | 17.9× | 184 | 59,465 | 115 |
 
 **Prefix “blue wa” (moderately selective)**
 
 | Records | Trie median | Linear median | Linear ÷ Trie | Results |
 |---|---|---|---|---|
-| 100 | 0.0075 | 0.0204 | 2.7× | 0 |
-| 1,000 | 0.0144 | 0.0192 | 1.3× | 3 |
-| 10,000 | 0.1663 | 0.1880 | 1.1× | 69 |
-| 50,000 | 0.4386 | 1.1324 | 2.6× | 325 |
+| 100 | 0.0020 | 0.0011 | 0.55× | 0 |
+| 1,000 | 0.0039 | 0.0147 | 3.8× | 3 |
+| 10,000 | 0.0623 | 0.1939 | 3.1× | 69 |
+| 50,000 | 0.2982 | 1.2510 | 4.2× | 325 |
 
 **Prefix “b” (matches about 21% of records)**
 
 | Records | Trie median | Linear median | Linear ÷ Trie | Trie nodes visited | Results |
 |---|---|---|---|---|---|
-| 100 | 0.0457 | 0.0021 | 0.05× | 218 | 18 |
-| 1,000 | 0.2644 | 0.0189 | 0.07× | 1,452 | 224 |
-| 10,000 | 3.1205 | 0.1520 | 0.05× | 5,653 | 2,131 |
-| 50,000 | 5.9669 | 0.7842 | 0.13× | 16,188 | 10,708 |
+| 100 | 0.0428 | 0.0010 | 0.02× | 218 | 18 |
+| 1,000 | 0.3364 | 0.0115 | 0.03× | 1,452 | 224 |
+| 10,000 | 2.5518 | 0.1247 | 0.05× | 5,653 | 2,131 |
+| 50,000 | 9.9952 | 0.7693 | 0.08× | 16,188 | 10,708 |
 
 **Interpretation.**
 
-- For a selective prefix the Trie visits a few hundred nodes, while the linear scan compares tens of thousands of characters. The Trie was up to **13× faster** at 50,000 records.
-- For a one-letter prefix the Trie must traverse and collect a very large subtree (O(V + R) dominates). The plain loop over a contiguous array was **about 8× faster** here. The Trie is not always faster.
-- Building the Trie costs time (160 to 340 ms for 50,000 names across runs), paid once when data is loaded.
-- Small datasets (100 to 1,000) give sub-0.05 ms times for both methods, which are close to timer resolution. The differences there are not meaningful.
-- Numbers vary between runs and machines (an earlier run measured 10.6× and 11×). The in-browser benchmark lets the examiner reproduce them.
+- For a selective prefix the Trie visits a few hundred nodes, while the linear scan compares tens of thousands of characters. The Trie’s advantage grows with the dataset: from 1.3× at 100 records to about **18× at 50,000** records.
+- For a one-letter prefix the Trie must traverse and collect a very large subtree (O(V + R) dominates). The plain loop over a contiguous array was **about 13× faster** at 50,000 records and faster still on small datasets. The Trie is not always faster.
+- On the smallest dataset (100 records) the two methods are within microseconds of each other, and the linear scan can win.
+- Building the Trie costs about 0.2–0.4 s for 50,000 names, paid once when data is loaded.
+- Numbers vary between runs and machines. The in-browser benchmark lets the examiner reproduce them.
 
 ### 11.5 Functional, persistence and browser checks
 See the table in Appendix A, produced by running `tests/browser.check.js`.
@@ -311,7 +311,7 @@ See the table in Appendix A, produced by running `tests/browser.check.js`.
 
 ## 14. Conclusion
 
-CampusTrace shows that choosing a data structure from the user’s actual query pattern leads to a simple and effective design. A Trie answers prefix queries by walking only the typed characters and exploring one subtree, which makes live autocomplete natural. Storing a set of report IDs at terminal nodes handles duplicate names cleanly, and bottom-up pruning keeps the structure minimal without damaging words that share prefixes. All operations were implemented in JavaScript and C++17 and verified with automated tests. The benchmark confirmed the expected advantage for selective prefixes and also its limits for very short prefixes. The main weaknesses (memory use, typo sensitivity, prefix-only matching and single-device storage) have well-known remedies that form a clear path for future work.
+CampusTrace shows that choosing a data structure from the user’s actual query pattern leads to a simple and effective design. A Trie answers prefix queries by walking only the typed characters and exploring one subtree, which makes live autocomplete natural. Storing a set of report IDs at terminal nodes handles duplicate names cleanly, and bottom-up pruning keeps the structure minimal without damaging words that share prefixes. All operations were implemented in JavaScript and C++17 and verified with automated tests. The benchmark confirmed the expected advantage for selective prefixes, growing with dataset size, and also its limits for very short prefixes. The main weaknesses (memory use, typo sensitivity, prefix-only matching and single-device storage) have well-known remedies that form a clear path for future work.
 
 ## 15. References
 
@@ -330,13 +330,13 @@ CampusTrace shows that choosing a data structure from the user’s actual query 
 
 ## Appendix A — Browser test results
 
-Run with `node tests/browser.check.js` in headless Google Chrome, with the site served over HTTP at desktop (1366 px), tablet (768 px) and phone (390 px) widths. Result: **37 of 37 checks passed**.
+Run with `node tests/browser.check.js` in headless Google Chrome, with the site served over HTTP at desktop (1366 px), tablet (768 px) and phone (390 px) widths. Result: **39 of 39 checks passed**.
 
 | Check | Result | Detail |
 |---|---|---|
 | Page loads with 12 demo reports | PASS | title="CampusTrace — Smart Lost & Found System", reports=12 |
 | Trie rebuilt on load, node counter matches | PASS | 61 nodes |
-| Search "pen" shows 4 reports (2 pens, pencil, pendant) | PASS | Trie prefix search “pen”: visited 11 nodes, 4 report(s), <0.01 ms. |
+| Search "pen" shows 4 reports (2 pens, pencil, pendant) | PASS | Trie prefix search “pen”: visited 11 nodes, 4 report(s), 0.100 ms. |
 | Autocomplete suggestions for "pen" | PASS | pen, pencil, pendant |
 | Case/space-insensitive search "  PEN " | PASS | 4 cards |
 | Nonexistent item shows empty state | PASS |  |
@@ -355,6 +355,8 @@ Run with `node tests/browser.check.js` in headless Google Chrome, with the site 
 | Visualizer insert "pens" creates exactly 1 node | PASS | 1 created |
 | Visualizer traversal lists all words | PASS | Traversal O(N) nodes = 6212 stored words in alphabetical ord… |
 | Play / pause / reset controls | PASS | step 0 / 62 |
+| Visualizer: interrupted delete is committed before next op | PASS | 4 nodes pruned; 2nd delete: Deletion O(L)Nothing deleted: “pendant” is not sto |
+| Hidden toast does not overlap the page | PASS | visibility hidden |
 | Scenario: 6 steps run | PASS |  |
 | Scenario: "pen" → pen×2, pencil, pendant | PASS | Prefix “pen” → pen [S-01, S-02]; pencil [S-03]; pendant [S-04] |
 | Scenario: return S-01 → S-02 still found | PASS | Removed S-01 → pruned 0 nodes. Exact search “pen” still finds: S-02. |

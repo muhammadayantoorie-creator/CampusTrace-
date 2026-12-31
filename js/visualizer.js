@@ -143,6 +143,7 @@
     }
 
     opSearch(word) {
+      this._flush();
       const w = normalize(word); if (!w) return this._warn('Type a word first.');
       const steps = []; const st = emptyState();
       const node = this._pathSteps(w, steps, st, 'Exact-search');
@@ -159,6 +160,7 @@
     }
 
     opPrefix(prefix) {
+      this._flush();
       const p = normalize(prefix); if (!p) return this._warn('Type a prefix first.');
       const steps = []; const st = emptyState();
       const start = this._pathSteps(p, steps, st, 'Prefix-search');
@@ -187,6 +189,7 @@
     }
 
     opInsert(word) {
+      this._flush();
       const w = normalize(word); if (!w) return this._warn('Type an item name first.');
       const id = 'V-' + String(++this.seq).padStart(2, '0');
       const res = this.trie.insert(w, id);
@@ -209,6 +212,7 @@
     }
 
     opDelete(word) {
+      this._flush();
       const w = normalize(word); if (!w) return this._warn('Type the item name to delete.');
       const found = this.trie.search(w);
       if (!found.found) {
@@ -246,6 +250,7 @@
     }
 
     opTraverse() {
+      this._flush();
       const steps = []; const st = emptyState(); const words = [];
       const dfs = (n, word) => {
         st.current = n.uid; st.visited.add(n.uid);
@@ -348,6 +353,7 @@
       b.className = 'scenario-step'; b.type = 'button';
       b.innerHTML = `<span class="n">${i + 1}</span>${esc(s.label)}`;
       b.addEventListener('click', () => {
+        viz._flush();
         list.querySelectorAll('.scenario-step').forEach((x, j) => x.classList.toggle('done', j <= i));
         const li = document.createElement('li'); li.textContent = s.run(); out.appendChild(li);
         document.getElementById('visualizer').scrollIntoView({ behavior: 'smooth', block: 'start' });

@@ -275,8 +275,8 @@ textarea { resize: vertical; min-height: 70px; }
 .report-actions { display: flex; gap: 6px; margin-top: auto; padding-top: 10px; }
 .empty-state { grid-column: 1 / -1; padding: 40px; text-align: center; color: var(--ink-3); border: 1px dashed var(--line-2); border-radius: 14px; }
 .chip { display: inline-block; padding: 3px 9px; border-radius: 999px; background: var(--amber-soft); color: var(--amber); font: 700 .8rem var(--font-mono); margin: 2px 0; }
-#toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 140%); background: var(--ink); color: var(--bg); padding: 12px 18px; border-radius: 12px; font-weight: 600; font-size: .9rem; box-shadow: var(--shadow-lg); transition: transform .3s; z-index: 90; max-width: calc(100% - 40px); }
-#toast.show { transform: translate(-50%, 0); }
+#toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, calc(100% + 40px)); opacity: 0; visibility: hidden; background: var(--ink); color: var(--bg); padding: 12px 18px; border-radius: 12px; font-weight: 600; font-size: .9rem; box-shadow: var(--shadow-lg); transition: transform .3s, opacity .3s, visibility .3s; z-index: 90; max-width: calc(100% - 40px); }
+#toast.show { transform: translate(-50%, 0); opacity: 1; visibility: visible; }
 
 /* ---------- visualizer ---------- */
 .viz { display: grid; grid-template-columns: 1fr 330px; gap: 18px; }

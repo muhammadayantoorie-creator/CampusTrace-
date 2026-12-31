@@ -126,6 +126,11 @@ const record = (name, ok, detail) => { results.push({ name, ok, detail }); conso
     r = await evaluate(`const v=CT.viz; v.play(); await new Promise(r=>setTimeout(r,200)); const playing=document.getElementById('viz-app').classList.contains('is-playing'); v.pause(); const paused=!document.getElementById('viz-app').classList.contains('is-playing'); v.replay(); return {playing, paused, step: document.getElementById('viz-step').textContent};`);
     record('Play / pause / reset controls', r.playing && r.paused && /^0 \//.test(r.step), 'step ' + r.step);
 
+    r = await evaluate(`const v=CT.viz; v.loadWords(CT.DEMO_WORDS,'S'); const n0=v.trie.nodeCount; v.opDelete('pendant'); v.pause(); v.opDelete('pendant'); v.pause(); while(v.step()); return { pruned: n0 - v.trie.nodeCount, msg: document.getElementById('viz-result').textContent };`);
+    record('Visualizer: interrupted delete is committed before next op', r.pruned === 4 && /Nothing deleted/.test(r.msg), `${r.pruned} nodes pruned; 2nd delete: ${r.msg.slice(0, 50)}`);
+    r = await evaluate(`await new Promise(r=>setTimeout(r,3000)); const t=document.getElementById('toast'); const b=t.getBoundingClientRect(); return { vis: getComputedStyle(t).visibility, top: Math.round(b.top), vh: innerHeight };`);
+    record('Hidden toast does not overlap the page', r.vis === 'hidden', `visibility ${r.vis}`);
+
     // Scenario
     r = await evaluate(`const btns=[...document.querySelectorAll('.scenario-step')]; const out=[]; for (const b of btns){ b.click(); CT.viz.pause(); out.push(document.querySelector('#scenario-output').lastElementChild.textContent); } return { n: btns.length, out, words: CT.viz.trie.autocomplete('pen').results.map(m=>m.word), pen: CT.viz.trie.search('pen').found };`);
     record('Scenario: 6 steps run', r.n === 6);

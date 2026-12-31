@@ -591,7 +591,7 @@ DFS(node, word):
           <tr><td>Sorted array + binary search</td><td><code>O(P log n + k)</code></td><td><code>O(L log n)</code></td><td><code>O(n)</code></td><td>Compact; prefix range found by binary search.</td><td>Insert/delete shift elements.</td></tr>
           <tr><td>Linked list</td><td><code>O(n·P)</code></td><td><code>O(n·L)</code></td><td><code>O(1)</code></td><td>Cheap insert/delete at a known position.</td><td>Linear search; poor cache locality.</td></tr>
           <tr><td>Hash table</td><td>not supported (needs scan)</td><td><code>O(L)</code> average</td><td><code>O(L)</code> average</td><td>Excellent exact lookups.</td><td>Hashing destroys order and prefixes, so autocomplete needs a full scan.</td></tr>
-          <tr><td>Balanced BST</td><td><code>O(L log n + k)</code></td><td><code>O(L log n)</code></td><td><code>O(L log n)</code></td><td>Ordered; prefix range queries possible.</td><td>Compares whole strings at each level; slower than a Trie for long n.</td></tr>
+          <tr><td>Balanced BST</td><td><code>O(L log n + k)</code></td><td><code>O(L log n)</code></td><td><code>O(L log n)</code></td><td>Ordered; prefix range queries possible.</td><td>Compares whole strings at each level; cost grows with n, unlike a Trie.</td></tr>
           <tr><td>Radix tree</td><td><code>O(P + V + R)</code></td><td><code>O(L)</code></td><td><code>O(L)</code></td><td>Trie with single-child chains merged: far fewer nodes.</td><td>More complex insert/delete (edge splitting and merging).</td></tr>
         </tbody>
       </table>

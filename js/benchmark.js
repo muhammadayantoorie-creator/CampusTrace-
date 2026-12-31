@@ -53,10 +53,27 @@
   const median = a => { const s = [...a].sort((x, y) => x - y); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
   const sameSet = (a, b) => { if (a.length !== b.length) return false; const s = new Set(a); return b.every(x => s.has(x)); };
 
+  /**
+   * Browsers coarsen performance.now() (Firefox: 1 ms, Chrome: ~5-100 µs), so one
+   * fast call can measure as 0. Calibrate a repeat count so each trial lasts at
+   * least ~2 ms, then report time PER CALL = trial time / repeats.
+   */
   function timeIt(fn, trials) {
-    const times = []; let last;
-    for (let i = 0; i < trials; i++) { const t0 = performance.now(); last = fn(); times.push(performance.now() - t0); }
-    return { median: median(times), result: last };
+    let reps = 1, last;
+    for (;;) {
+      const t0 = performance.now();
+      for (let k = 0; k < reps; k++) last = fn();
+      const el = performance.now() - t0;
+      if (el >= 2 || reps >= 4096) break;
+      reps *= 2;
+    }
+    const times = [];
+    for (let i = 0; i < trials; i++) {
+      const t0 = performance.now();
+      for (let k = 0; k < reps; k++) last = fn();
+      times.push((performance.now() - t0) / reps);
+    }
+    return { median: median(times), result: last, reps };
   }
 
   const fmt = ms => (ms < 0.01 ? (ms * 1000).toFixed(1) + ' µs' : ms < 1 ? ms.toFixed(3) + ' ms' : ms.toFixed(2) + ' ms');
@@ -79,7 +96,7 @@
       rows.push({
         n, build, trieMs: t.median, linMs: l.median,
         trieNodes: trie.nodeCount, trieVisited: t.result.visited,
-        linChars: l.result.chars, results: t.result.ids.length,
+        linChars: l.result.chars, results: t.result.ids.length, reps: t.reps,
         equal: sameSet(t.result.ids, l.result.ids)
       });
     }
@@ -137,13 +154,13 @@
         tbody.innerHTML = rows.map(r => `<tr>
           <td>${fmtN(r.n)}</td><td>${fmt(r.build)}</td>
           <td><b>${fmt(r.trieMs)}</b></td><td><b>${fmt(r.linMs)}</b></td>
-          <td>${(r.linMs / r.trieMs).toFixed(1)}×</td>
+          <td>${r.trieMs > 0 ? (r.linMs / r.trieMs).toFixed(1) + '×' : 'n/a'}</td>
           <td>${fmtN(r.trieVisited)} nodes</td><td>${fmtN(r.linChars)} chars / ${fmtN(r.n)} records</td>
           <td>${fmtN(r.results)}</td><td>${fmtN(r.trieNodes)}</td>
           <td class="${r.equal ? 'ok' : 'bad'}">${r.equal ? '✓ identical' : '✗ mismatch'}</td></tr>`).join('');
         drawChart(chart, rows);
         const slower = rows.filter(r => r.trieMs > r.linMs).length;
-        status.textContent = `Done: prefix “${query}”, ${trials} trials per method, median shown. ` +
+        status.textContent = `Done: prefix “${query}”, ${trials} trials per method, median time per call shown (each trial repeats the call enough times to last ≥ 2 ms, so coarse browser timers do not round results to zero). ` +
           (slower ? `The linear scan was faster in ${slower} case(s) — expected for tiny datasets or very short/common prefixes where the Trie must traverse a large subtree.` :
             'Results depend heavily on the prefix: try “red water bottle” (selective) and then “b” (matches about a fifth of all records), where the linear scan is usually faster.') +
           ' Trie build time is a one-time cost the linear scan does not pay.';

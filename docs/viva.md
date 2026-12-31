@@ -110,10 +110,10 @@ O(P + V + R): P to reach the prefix node, V for the subtree nodes visited, and R
 O(total characters of all stored words) in the worst case, which is when no prefixes are shared. Shared prefixes reduce it. Each node also carries the overhead of its children structure.
 
 **34. Is the Trie always faster than a linear search?**
-No. In my benchmark at 50,000 records, the Trie was about 11–13 times faster for the prefix “red water bottle”. For the one-letter prefix “b”, which matches about 21% of the records, the linear scan was about 8–11 times faster, because the Trie had to traverse a huge subtree. The Trie wins when the prefix is selective.
+No. In my benchmark at 50,000 records, the Trie was about 18 times faster for the prefix “red water bottle”. For the one-letter prefix “b”, which matches about 21% of the records, the linear scan was about 13 times faster, because the Trie had to traverse a huge subtree. The Trie wins when the prefix is selective.
 
 **35. How did you measure performance fairly?**
-The same seeded synthetic data for both methods. `performance.now()` timing, warm-up runs, the median of repeated trials, and a check that both methods return exactly the same IDs.
+The same seeded synthetic data for both methods. `performance.now()` timing with enough repeats per trial to beat coarse browser timers, warm-up runs, the median of repeated trials, and a check that both methods return exactly the same IDs.
 
 ## E. Limitations and improvements
 

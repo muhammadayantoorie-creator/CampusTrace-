@@ -31,8 +31,11 @@
   const byId = new Map();          // O(1) id -> record lookup after the Trie returns IDs
   const trie = new Trie();
 
-  function nextId() { seq++; localStorage.setItem(SEQ_KEY, String(seq)); return 'CT-' + String(seq).padStart(4, '0'); }
-  function save() { localStorage.setItem(STORE_KEY, JSON.stringify(records)); }
+  function nextId() { seq++; try { localStorage.setItem(SEQ_KEY, String(seq)); } catch (e) { } return 'CT-' + String(seq).padStart(4, '0'); }
+  function save() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(records)); }
+    catch (e) { toast('Could not save: browser storage is unavailable or full. Changes last until reload.'); }
+  }
 
   function seedDemo() {
     records = []; seq = 0;
@@ -217,12 +220,12 @@
 
   /* ---------------- site chrome ---------------- */
   function initTheme() {
-    const saved = localStorage.getItem('campustrace.theme');
+    let saved = null; try { saved = localStorage.getItem('campustrace.theme'); } catch (e) { }
     const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
     document.documentElement.dataset.theme = saved || (prefersDark ? 'dark' : 'light');
     document.getElementById('theme-toggle').addEventListener('click', () => {
       const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-      document.documentElement.dataset.theme = t; localStorage.setItem('campustrace.theme', t);
+      document.documentElement.dataset.theme = t; try { localStorage.setItem('campustrace.theme', t); } catch (e) { }
     });
   }
 
@@ -235,7 +238,7 @@
     const sections = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
     const onScroll = () => {
       nav.classList.toggle('scrolled', window.scrollY > 10);
-      let cur = sections[0];
+      let cur = null;
       for (const s of sections) if (s.getBoundingClientRect().top < 140) cur = s;
       links.forEach(a => a.classList.toggle('active', cur && a.getAttribute('href') === '#' + cur.id));
     };
