@@ -17,12 +17,12 @@
 
 **Project team**
 
-| Name | Registration Number |
-|---|---|
-| Muhammad Ayan | F25607218 |
-| Waqar Ahmed | F25607259 |
-| Muhammad Dawood | F25607260 |
-| Haris Nawaz | F25607227 |
+| Name | Registration Number | Responsibility |
+|---|---|---|
+| Muhammad Ayan | F25607218 | Trie data structure (JavaScript) and unit tests |
+| Waqar Ahmed | F25607259 | C++17 console program and self-tests |
+| Muhammad Dawood | F25607260 | Website, dashboard and Trie visualizer |
+| Haris Nawaz | F25607227 | Benchmark, complexity analysis, report and presentation |
 
 ---
 
@@ -363,9 +363,9 @@ Run with `node tests/browser.check.js` in headless Google Chrome, with the site 
 | Visualizer prefix "pen" animation completes with 3 matches | PASS | 14 steps, 11 visited |
 | Visualizer exact search "pe" = not found (prefix only) | PASS |  |
 | Visualizer insert "pens" creates exactly 1 node | PASS | 1 created |
-| Visualizer traversal lists all words | PASS | Traversal O(N) nodes = 6212 stored words in alphabetical ord… |
+| Visualizer traversal lists all words | PASS | 62 nodes traversed, 12 stored words listed in alphabetical order |
 | Play / pause / reset controls | PASS | step 0 / 62 |
-| Visualizer: interrupted delete is committed before next op | PASS | 4 nodes pruned; 2nd delete: Deletion O(L)Nothing deleted: “pendant” is not sto |
+| Visualizer: interrupted delete is committed before next op | PASS | 4 nodes pruned; second delete reports “pendant” is not stored |
 | Hidden toast does not overlap the page | PASS | visibility hidden |
 | Scenario: 6 steps run | PASS |  |
 | Scenario: "pen" → pen×2, pencil, pendant | PASS | Prefix “pen” → pen [S-01, S-02]; pencil [S-03]; pendant [S-04] |

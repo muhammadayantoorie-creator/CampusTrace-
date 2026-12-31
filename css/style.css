@@ -455,6 +455,7 @@ footer .container { display: flex; flex-wrap: wrap; gap: 14px; justify-content: 
 .avatar.g4 { background: linear-gradient(135deg, #7c3aed, #d97706); }
 .member-card h3 { font-size: 1.22rem; margin: 0 0 6px; overflow-wrap: anywhere; }
 .member-card .reg { margin: 0; font: 600 .95rem var(--font-mono); color: var(--brand); background: var(--brand-soft); padding: 5px 12px; border-radius: 999px; }
+.member-card .role { position: relative; margin: 14px 0 0; font-size: .92rem; line-height: 1.45; color: var(--ink-2); max-width: 26ch; }
 .member-card .reg span { font: 700 .66rem var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin-right: 4px; }
 .foot-team { font-size: .8rem; }
 .hero-uni { margin: 14px 0 0; font-size: .92rem; line-height: 1.5; color: var(--ink-2); }

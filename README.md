@@ -6,12 +6,12 @@ A **CS210 Data Structures and Algorithms (DSA)** project. National University of
 
 ## Team
 
-| Name | Registration Number |
-|---|---|
-| Muhammad Ayan | F25607218 |
-| Waqar Ahmed | F25607259 |
-| Muhammad Dawood | F25607260 |
-| Haris Nawaz | F25607227 |
+| Name | Registration Number | Responsibility |
+|---|---|---|
+| Muhammad Ayan | F25607218 | Trie data structure (JavaScript) and unit tests |
+| Waqar Ahmed | F25607259 | C++17 console program and self-tests |
+| Muhammad Dawood | F25607260 | Website, dashboard and Trie visualizer |
+| Haris Nawaz | F25607227 | Benchmark, complexity analysis, report and presentation |
 
 All four members share equal credit for the project.
 CampusTrace is a campus lost-and-found system whose item names are indexed in a **Trie (prefix tree)**, a non-linear data structure. The Trie gives live autocomplete while a student types.
