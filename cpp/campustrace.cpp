@@ -3,7 +3,7 @@
  * C++17 console implementation of the Trie (Prefix Tree)
  * Course: CS210 Data Structures and Algorithms (DSA)
  * National University of Technology (NUTECH), Department of Artificial Intelligence
- * Class: BS-AI 2025 (A)   Submitted to: Ms. Attia Shabbir   December 2026
+ * Class: BS-AI 2025 (B)   Submitted to: Ms. Attia Shabbir   December 2026
  *
  * Team:
  *   Muhammad Ayan    F25607218

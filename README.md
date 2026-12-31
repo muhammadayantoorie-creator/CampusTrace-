@@ -2,7 +2,7 @@
 
 > Lost something? Find it before you finish typing.
 
-A **CS210 Data Structures and Algorithms (DSA)** project. National University of Technology (NUTECH), Department of Artificial Intelligence, BS-AI 2025 (A). Submitted to **Ms. Attia Shabbir**, December 2026. Selected data structure: **Trie (Prefix Tree)**.
+A **CS210 Data Structures and Algorithms (DSA)** project. National University of Technology (NUTECH), Department of Artificial Intelligence, BS-AI 2025 (B). Submitted to **Ms. Attia Shabbir**, December 2026. Selected data structure: **Trie (Prefix Tree)**.
 
 ## Team
 

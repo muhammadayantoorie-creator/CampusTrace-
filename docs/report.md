@@ -10,7 +10,7 @@
 | University | National University of Technology (NUTECH) |
 | Department | Department of Artificial Intelligence |
 | Course | CS210 Data Structures and Algorithms (DSA) |
-| Class | BS-AI 2025 (A) |
+| Class | BS-AI 2025 (B) |
 | Submitted to | Ms. Attia Shabbir |
 | Date | December 2026 |
 | Selected data structure | Trie (Prefix Tree) |

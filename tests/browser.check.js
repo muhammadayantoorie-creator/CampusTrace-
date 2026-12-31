@@ -167,7 +167,7 @@ const record = (name, ok, detail) => { results.push({ name, ok, detail }); conso
 
     // Academic details (as on the reference site)
     const ACAD = ['National University of Technology', 'Department of Artificial Intelligence', 'CS210', 'Ms. Attia Shabbir'];
-    r = await evaluate(`const d=document.getElementById('deck-frame').contentDocument; return { hero: document.querySelector('.hero').textContent, team: document.querySelector('#team').textContent, foot: document.querySelector('footer').textContent, s1: d.querySelectorAll('.slide')[0].textContent, cls: document.body.textContent.includes('BS-AI 2025 (A)') };`);
+    r = await evaluate(`const d=document.getElementById('deck-frame').contentDocument; return { hero: document.querySelector('.hero').textContent, team: document.querySelector('#team').textContent, foot: document.querySelector('footer').textContent, s1: d.querySelectorAll('.slide')[0].textContent, cls: document.body.textContent.includes('BS-AI 2025 (B)') };`);
     record('University, department, course & instructor shown (hero, team, footer, slide 1)', ['hero', 'team', 'foot', 's1'].every(k => ACAD.every(a => r[k].includes(a))) && r.cls);
 
     // Links
