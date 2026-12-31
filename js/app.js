@@ -234,6 +234,36 @@
   }
 
   /* ---------------- site chrome ---------------- */
+  // Keep the five-report lesson independent of edits to the dashboard.
+  function initExample() {
+    const sample = new Trie();
+    ['pen', 'pen', 'pencil', 'pendant', 'phone'].forEach((name, i) => sample.insert(name, i + 1));
+    const buttons = [...document.querySelectorAll('#example-modes button')];
+    const diagram = $('.hero-tree');
+    const reasons = [
+      'The path exists, but no report ends at “pe”.',
+      'Two reports end at “pen”. Each has its own ID.',
+      'Two pens, a pencil and a pendant start with “pen”.'
+    ];
+    function show(mode) {
+      const word = mode === 0 ? 'pe' : 'pen';
+      const count = mode === 2 ? sample.prefixIds(word).ids.length : sample.search(word).ids.length;
+      buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === mode)));
+      // Diagram order follows the pen path, its two endings, then phone.
+      const edges = mode === 2 ? 10 : word.length;
+      diagram.querySelectorAll('.e:not(.phone-edge)').forEach((e, i) => {
+        e.classList.toggle('lit', i < edges);
+      });
+      diagram.querySelectorAll('.n').forEach((node, i) => {
+        node.classList.toggle('lit', i > 0 && i <= edges);
+      });
+      $('#example-count').textContent = count + ' reports';
+      $('#example-reason').textContent = reasons[mode];
+    }
+    buttons.forEach((button, i) => button.addEventListener('click', () => show(i)));
+    show(2);
+  }
+
   function initTheme() {
     let saved = null; try { saved = localStorage.getItem('campustrace.theme'); } catch (e) { }
     const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -322,7 +352,7 @@
   document.addEventListener('DOMContentLoaded', () => {
     initTheme(); initNav(); initReveal(); initTabs(); initArchitecture(); initPresentation();
     window.CT.viz = window.CT.initVisualizer();
-    initDashboard();
+    initDashboard(); initExample();
     window.CT.initBenchmark();
   });
 

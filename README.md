@@ -1,5 +1,8 @@
 # CampusTrace — Smart Lost & Found System
 
+**Start here for the class presentation.** Open [the website](index.html) and compare Exact “pe”, Exact “pen” and Starts with “pen”. The sample gives 0, 2 and 4 reports. Choose Guided demo to test returns and deletion. Use the [two-page practice guide](docs/CampusTrace-Viva.pdf) or the [speaking script](docs/demo-script.md) to rehearse.
+
+
 > Lost something? Find it before you finish typing.
 
 A **CS210 Data Structures and Algorithms (DSA)** project. National University of Technology (NUTECH), Department of Artificial Intelligence, BS-AI 2025 (B). Submitted to **Ms. Attia Shabbir**, December 2026. Selected data structure: **Trie (Prefix Tree)**.

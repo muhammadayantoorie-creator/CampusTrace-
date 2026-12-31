@@ -91,18 +91,24 @@
       </form>
       <div class="hero-ctas">
         <a href="#dashboard">Live demo</a>
-        <a href="#visualizer">Explore the Trie</a>
+        <a href="#scenario-sec">Guided demo</a>
+        <a href="#practice">Viva practice</a>
         <a href="#downloads">Downloads</a>
       </div>
       <p class="hero-meta"><b>National University of Technology (NUTECH)</b><br>Department of Artificial Intelligence · BS-AI 2025 (B)<br>Submitted to Ms. Attia Shabbir · December 2026</p>
     </div>
-    <div class="hero-art reveal" aria-label="Animated illustration of a Trie answering the prefix pen">
-      <div class="example-title">Prefix example <code>pen</code></div>
+    <div class="hero-art reveal" aria-label="Interactive search example with five sample reports">
+      <div class="example-title">How many reports match?</div>
+      <div id="example-modes" role="group" aria-label="Compare search types">
+        <button type="button" aria-pressed="false">Exact “pe”</button>
+        <button type="button" aria-pressed="false">Exact “pen”</button>
+        <button type="button" aria-pressed="true">Starts with “pen”</button>
+      </div>
       <svg class="hero-tree" viewBox="0 0 470 236" role="img" aria-label="Trie containing pen, pencil, pendant and phone">
         <g>
           <path class="e lit" d="M30 118 H82"/>
           <path class="e lit" d="M82 118 C108 118 108 88 134 88"/>
-          <path class="e" d="M82 118 C108 118 108 190 134 190"/>
+          <path class="e phone-edge" d="M82 118 C108 118 108 190 134 190"/>
           <path class="e lit" d="M134 88 H186"/>
           <path class="e lit" d="M186 88 C212 88 212 48 238 48"/><path class="e lit" d="M238 48 H290"/><path class="e lit" d="M290 48 H342"/>
           <path class="e lit" d="M186 88 C212 88 212 128 238 128"/><path class="e lit" d="M238 128 H290"/><path class="e lit" d="M290 128 H342"/><path class="e lit" d="M342 128 H394"/>
@@ -125,7 +131,9 @@
         <g class="n term"><circle class="ring" cx="290" cy="190" r="17"/><circle cx="290" cy="190" r="13"/><text x="290" y="190">e</text></g>
         <text class="tag" x="170" y="62">pen ×2</text><text class="tag" x="364" y="52">pencil</text><text class="tag" x="416" y="132">pendant</text><text class="tag" x="312" y="194">phone</text>
       </svg>
-      <div class="hero-results"><span class="chip">pen ×2</span><span class="chip">pencil</span><span class="chip">pendant</span><span class="muted small">4 reports match. “phone” branches off at h.</span></div>
+      <div class="hero-results" aria-live="polite" aria-atomic="true">
+        <strong id="example-count">4 reports</strong><span id="example-reason">Two pens, a pencil and a pendant start with “pen”.</span>
+      </div>
     </div>
   </div>
 </section>
@@ -135,8 +143,8 @@
   <div class="container">
     <div class="sec-head reveal">
       <span class="num">01 — PROBLEM STATEMENT</span>
-      <h2>Where did someone report the missing wallet?</h2>
-      <p class="lead">A student who loses a wallet may need to check several chats, visit a notice board and ask at the front desk.</p>
+      <h2>Where should I look for my lost pen?</h2>
+      <p class="lead">A student who loses a pen may need to check several chats, visit a notice board and ask at the front desk.</p>
     </div>
     <div class="compare reveal">
       <div>
@@ -144,8 +152,8 @@
         <ul class="clean bad">
           <li>Announcements are scattered across WhatsApp groups, notice boards and manual registers.</li>
           <li>Searching one chat misses reports in other groups and paper registers.</li>
-          <li>Same item is written many ways (“ID card”, “id-card”, “Id Card”).</li>
-          <li>No record of where or when an item was found, or whether it was returned.</li>
+          <li>People type the same name in different ways, such as “Pen” and “PEN”.</li>
+          <li>An old message can still appear after someone collects the item.</li>
           <li>Checking every entry by hand means effort grows with every new report.</li>
         </ul>
       </div>
@@ -153,17 +161,17 @@
         <h3><svg class="ic" style="color:var(--brand)"><use href="#i-tree"/></svg>CampusTrace</h3>
         <ul class="clean good">
           <li>One structured record per report: name, category, location, date, description, unique ID.</li>
-          <li>Item names are normalised (lower case, single spaces), so spelling variants of case and spacing match.</li>
+          <li>The app treats “Pen” and “PEN” as the same name and removes extra spaces.</li>
           <li>Names are indexed in a <b>Trie</b>: suggestions appear after each typed character.</li>
-          <li>Search cost depends on the <b>length of what you type</b>, not on the total number of reports.</li>
+          <li>Each letter takes us one step down the tree. Listing the matches takes extra work.</li>
           <li>Returned items leave the index automatically; history is kept in the record list.</li>
         </ul>
       </div>
     </div>
     <div class="stat-row reveal">
-      <div class="card flat"><div class="big">O(P)</div><div class="muted small">to reach a prefix of length P, regardless of dataset size</div></div>
-      <div class="card flat"><div class="big">1 node</div><div class="muted small">per shared prefix: “pen”, “pencil”, “pendant” reuse p → e → n</div></div>
-      <div class="card flat"><div class="big">0 servers</div><div class="muted small">static site with LocalStorage; works on GitHub Pages or offline</div></div>
+      <div class="card flat"><div class="big">3 letters</div><div class="muted small">Follow p, e and n from the starting point.</div></div>
+      <div class="card flat"><div class="big">3 names</div><div class="muted small">Pen, pencil and pendant all begin with “pen”.</div></div>
+      <div class="card flat"><div class="big">4 reports</div><div class="muted small">Two people reported a pen. Each report has its own ID.</div></div>
     </div>
   </div>
 </section>
@@ -174,7 +182,7 @@
     <div class="sec-head reveal">
       <span class="num">02 — DATA STRUCTURE</span>
       <h2>Why a Trie (Prefix Tree)?</h2>
-      <p class="lead">A Trie stores strings character by character. Each path from the root spells a prefix, so every word sharing a beginning shares the same nodes. Searching for what a student has typed so far is simply walking down that path.</p>
+      <p class="lead">A <b>Trie</b> (say “try”) is a tree of letters. A <b>prefix</b> is the beginning of a word. For example, “pe” is a prefix of “pen”. Try another example below. Which names start with “wa”?</p>
     </div>
     <div class="concept">
       <div class="diagram reveal">
@@ -226,7 +234,7 @@
     <div class="sec-head reveal">
       <span class="num">03 — LIVE LOST &amp; FOUND DASHBOARD</span>
       <h2>Report, search and resolve items</h2>
-      <p class="lead">Every report is saved in your browser’s LocalStorage. On page load the Trie is rebuilt from the <b>active</b> reports. Search suggestions come from <code>trie.autocomplete()</code>; matching IDs are then looked up in a hash map.</p>
+      <p class="lead">Type <b>pen</b> in the search box. The sample data has three matching names and four reports. Mark one pen as returned and search again. Your browser saves the change on this device.</p>
     </div>
     <div class="grid-4 dash-stats">
       <div class="card flat"><span class="icon-tile" style="margin:0;padding:0;border:0;box-shadow:none"><svg class="ic"><use href="#i-search"/></svg></span><div><div class="v" id="stat-lost">0</div><div class="l">Active lost</div></div></div>
@@ -282,8 +290,9 @@
     <div class="sec-head reveal">
       <span class="num">04 — INTERACTIVE TRIE VISUALIZER</span>
       <h2>Watch the Trie work, one character at a time</h2>
-      <p class="lead">The diagram is drawn from the actual <code>TrieNode</code> objects in <code>js/trie.js</code>. Every highlighted step comes from following a real child pointer. The visualizer has its own copy of the Trie, so experiments here do not change your dashboard reports.</p>
+      <p class="lead">Try <b>pe</b> with <b>Exact search</b>, then choose <b>Prefix / Autocomplete</b>. Both follow the same two letters. Only the second search continues to longer names. Changes here leave the dashboard untouched.</p>
     </div>
+    <p><a href="#scenario-sec">Go to the six guided steps</a></p>
     <div id="viz-app">
       <div class="viz-controls">
         <input type="text" id="viz-input" value="pen" maxlength="30" aria-label="Word or prefix for the visualizer">
@@ -330,14 +339,15 @@
     <div class="sec-head reveal">
       <span class="num">05 — DEMONSTRATION SCENARIO</span>
       <h2>Duplicates, returns and safe pruning</h2>
-      <p class="lead">Preloaded names: <code>pen, pen, pencil, pendant, phone, charger, wallet, watch, water bottle, keys, headphones, id card</code>. Click the steps in order. Each one runs in the visualizer above and logs the real result below.</p>
+      <p class="lead">Run the six steps in order. After both pens are returned, will “pencil” disappear too? This exercise uses a separate copy of the sample reports.</p>
     </div>
     <div class="scenario" id="scenario">
       <div id="scenario-steps"></div>
       <div class="card">
         <h3>What the Trie actually returned</h3>
-        <ol id="scenario-output"></ol>
-        <p class="muted small" style="margin-top:14px">Expected: searching “pen” returns both pen reports, pencil and pendant. Returning one pen keeps the other searchable. Removing both pens prunes nothing, because p → e → n is still used by pencil and pendant. Deleting pendant removes only d → a → n → t.</p>
+        <ol id="scenario-output" aria-live="polite"></ol>
+        <p class="muted small" style="margin-top:14px">Start with step 1 to load a fresh example. The S numbers identify reports in this exercise. You can restart at any time.</p>
+        <a href="#visualizer">View the tree</a>
       </div>
     </div>
   </div>
@@ -348,8 +358,8 @@
   <div class="container">
     <div class="sec-head reveal">
       <span class="num">06 — MAIN OPERATIONS</span>
-      <h2>Six operations, explained and runnable</h2>
-      <p class="lead">L = length of the word, P = length of the prefix, Σ = alphabet size, N = total nodes. The C++17 snippets come from <code>cpp/campustrace.cpp</code>.</p>
+      <h2>Six ways to use the tree</h2>
+      <p class="lead">Choose an operation and read the example first. <b>L</b> counts letters in a full name. <b>P</b> counts letters you typed. Open the code below each example when you want to see the implementation.</p>
     </div>
     <div data-tabs>
       <div class="tabs-list" role="tablist">
@@ -370,7 +380,7 @@
           <button class="btn sm ghost" type="button" onclick="document.getElementById('viz-input').value='pens';CT.viz.opInsert('pens');document.getElementById('visualizer').scrollIntoView({behavior:'smooth'})"><svg class="ic"><use href="#i-play"/></svg>Run “pens” in visualizer</button>
           <div class="cx-row"><div class="cx-box"><b>O(L)</b><span>Time</span></div><div class="cx-box"><b>≤ L new nodes</b><span>Extra space</span></div></div>
         </div>
-        <div>
+        <details class="study code-study"><summary>View pseudocode and C++</summary>
 <pre class="code"><span class="c">// Pseudocode</span>
 INSERT(word, id):
   node ← root
@@ -379,6 +389,7 @@ INSERT(word, id):
       node.children[ch] ← new TrieNode
     node ← node.children[ch]
   node.ids.add(id)        <span class="c">// end-of-word marker</span></pre>
+          <h4>C++ implementation</h4>
 <pre class="code"><span class="t">void</span> Trie::insert(<span class="k">const</span> std::<span class="t">string</span>&amp; raw, <span class="k">const</span> std::<span class="t">string</span>&amp; id) {
     std::<span class="t">string</span> word = normalize(raw);
     <span class="k">if</span> (word.empty()) <span class="k">return</span>;
@@ -390,7 +401,7 @@ INSERT(word, id):
     }
     node-&gt;ids.insert(id);
 }</pre>
-        </div>
+        </details>
       </div>
 
       <div class="op-panel" id="op-search" role="tabpanel" hidden>
@@ -402,13 +413,14 @@ INSERT(word, id):
           <button class="btn sm ghost" type="button" onclick="document.getElementById('viz-input').value='pen';CT.viz.opSearch('pen');document.getElementById('visualizer').scrollIntoView({behavior:'smooth'})"><svg class="ic"><use href="#i-play"/></svg>Run “pen” in visualizer</button>
           <div class="cx-row"><div class="cx-box"><b>O(L)</b><span>Time</span></div><div class="cx-box"><b>O(1)</b><span>Extra space</span></div></div>
         </div>
-        <div>
+        <details class="study code-study"><summary>View pseudocode and C++</summary>
 <pre class="code">SEARCH(word):
   node ← root
   <span class="k">for each</span> ch <span class="k">in</span> normalize(word):
     <span class="k">if</span> ch ∉ node.children: <span class="k">return</span> NOT FOUND
     node ← node.children[ch]
   <span class="k">return</span> node.ids <span class="k">if</span> node.ids ≠ ∅ <span class="k">else</span> NOT FOUND</pre>
+          <h4>C++ implementation</h4>
 <pre class="code"><span class="k">const</span> TrieNode* Trie::walk(<span class="k">const</span> std::<span class="t">string</span>&amp; text) <span class="k">const</span> {
     <span class="k">const</span> TrieNode* node = root.get();
     <span class="k">for</span> (<span class="t">char</span> ch : text) {
@@ -422,7 +434,7 @@ std::set&lt;std::<span class="t">string</span>&gt; Trie::search(<span class="k">
     <span class="k">const</span> TrieNode* n = walk(normalize(raw));
     <span class="k">return</span> n ? n-&gt;ids : std::set&lt;std::<span class="t">string</span>&gt;{};
 }</pre>
-        </div>
+        </details>
       </div>
 
       <div class="op-panel" id="op-prefix" role="tabpanel" hidden>
@@ -434,30 +446,31 @@ std::set&lt;std::<span class="t">string</span>&gt; Trie::search(<span class="k">
           <button class="btn sm ghost" type="button" onclick="document.getElementById('viz-input').value='wz';CT.viz.opSearch('wz');document.getElementById('visualizer').scrollIntoView({behavior:'smooth'})"><svg class="ic"><use href="#i-play"/></svg>Run “wz” in visualizer</button>
           <div class="cx-row"><div class="cx-box"><b>O(P)</b><span>Time</span></div><div class="cx-box"><b>O(1)</b><span>Extra space</span></div></div>
         </div>
-        <div>
+        <details class="study code-study"><summary>View pseudocode and C++</summary>
 <pre class="code">STARTS_WITH(prefix):
   node ← root
   <span class="k">for each</span> ch <span class="k">in</span> normalize(prefix):
     <span class="k">if</span> ch ∉ node.children: <span class="k">return</span> FALSE
     node ← node.children[ch]
   <span class="k">return</span> TRUE</pre>
+          <h4>C++ implementation</h4>
 <pre class="code"><span class="t">bool</span> Trie::startsWith(<span class="k">const</span> std::<span class="t">string</span>&amp; raw) <span class="k">const</span> {
     <span class="k">return</span> walk(normalize(raw)) != <span class="k">nullptr</span>;
 }</pre>
-        </div>
+        </details>
       </div>
 
       <div class="op-panel" id="op-auto" role="tabpanel" hidden>
         <div class="card">
           <h3>Autocomplete</h3>
           <p>List every stored item that starts with the typed prefix, with all its report IDs.</p>
-          <ol><li>Walk to the prefix node: O(P).</li><li>Depth-first traverse its subtree, visiting children in alphabetical order.</li><li>Each terminal node visited adds “prefix + path” and its IDs to the results.</li><li>Optionally stop after k suggestions (the dashboard shows 8).</li></ol>
+          <ol><li>Walk to the prefix node: O(P).</li><li>Follow one branch to its end, then come back for the next branch. This is depth-first search (DFS).</li><li>Each terminal node visited adds “prefix + path” and its IDs to the results.</li><li>Optionally stop after k suggestions (the dashboard shows 8).</li></ol>
           <p class="small"><b>Visual example:</b> “pen” → pen (2 reports), pencil, pendant. The phone branch is never visited.</p>
           <button class="btn sm ghost" type="button" onclick="document.getElementById('viz-input').value='pen';CT.viz.opPrefix('pen');document.getElementById('visualizer').scrollIntoView({behavior:'smooth'})"><svg class="ic"><use href="#i-play"/></svg>Run “pen” in visualizer</button>
           <div class="cx-row"><div class="cx-box"><b>O(P + V + R)</b><span>Time</span></div><div class="cx-box"><b>O(depth + R)</b><span>Stack + output</span></div></div>
           <p class="small muted">V = descendant nodes visited, R = report references returned.</p>
         </div>
-        <div>
+        <details class="study code-study"><summary>View pseudocode and C++</summary>
 <pre class="code">AUTOCOMPLETE(prefix):
   node ← walk(prefix);  <span class="k">if</span> node = NULL: <span class="k">return</span> []
   results ← []
@@ -468,6 +481,7 @@ DFS(node, word):
   <span class="k">if</span> node.ids ≠ ∅: results.append((word, node.ids))
   <span class="k">for each</span> (ch, child) <span class="k">in</span> node.children <span class="c">// sorted</span>:
     DFS(child, word + ch)</pre>
+          <h4>C++ implementation</h4>
 <pre class="code"><span class="t">void</span> Trie::collect(<span class="k">const</span> TrieNode* node, std::<span class="t">string</span>&amp; word,
                    std::vector&lt;Match&gt;&amp; out) <span class="k">const</span> {
     <span class="k">if</span> (!node-&gt;ids.empty()) out.push_back({word, node-&gt;ids});
@@ -477,7 +491,7 @@ DFS(node, word):
         word.pop_back();
     }
 }</pre>
-        </div>
+        </details>
       </div>
 
       <div class="op-panel" id="op-delete" role="tabpanel" hidden>
@@ -489,7 +503,7 @@ DFS(node, word):
           <button class="btn sm ghost" type="button" onclick="document.getElementById('viz-input').value='pendant';CT.viz.opDelete('pendant');document.getElementById('visualizer').scrollIntoView({behavior:'smooth'})"><svg class="ic"><use href="#i-play"/></svg>Run “pendant” in visualizer</button>
           <div class="cx-row"><div class="cx-box"><b>O(L)</b><span>Time</span></div><div class="cx-box"><b>frees ≤ L nodes</b><span>Space</span></div></div>
         </div>
-        <div>
+        <details class="study code-study"><summary>View pseudocode and C++</summary>
 <pre class="code">REMOVE(word, id):
   node ← walk(word)
   <span class="k">if</span> node = NULL <span class="k">or</span> id ∉ node.ids: <span class="k">return</span> FALSE
@@ -499,6 +513,7 @@ DFS(node, word):
     parent.children.remove(node.char)   <span class="c">// prune</span>
     node ← parent
   <span class="k">return</span> TRUE</pre>
+          <h4>C++ implementation</h4>
 <pre class="code"><span class="c">// Recursive version: returns true if the caller should delete this child.</span>
 <span class="t">bool</span> Trie::removeRec(TrieNode* node, <span class="k">const</span> std::<span class="t">string</span>&amp; w, std::<span class="t">size_t</span> i,
                      <span class="k">const</span> std::<span class="t">string</span>&amp; id, <span class="t">bool</span>&amp; removed) {
@@ -515,7 +530,7 @@ DFS(node, word):
     <span class="k">return</span> removed &amp;&amp; node != root.get()
         &amp;&amp; node-&gt;ids.empty() &amp;&amp; node-&gt;children.empty();
 }</pre>
-        </div>
+        </details>
       </div>
 
       <div class="op-panel" id="op-traverse" role="tabpanel" hidden>
@@ -527,18 +542,19 @@ DFS(node, word):
           <button class="btn sm ghost" type="button" onclick="CT.viz.opTraverse();document.getElementById('visualizer').scrollIntoView({behavior:'smooth'})"><svg class="ic"><use href="#i-play"/></svg>Run traversal in visualizer</button>
           <div class="cx-row"><div class="cx-box"><b>O(N + R)</b><span>Time</span></div><div class="cx-box"><b>O(max L)</b><span>Recursion depth</span></div></div>
         </div>
-        <div>
+        <details class="study code-study"><summary>View pseudocode and C++</summary>
 <pre class="code">TRAVERSE(node, word):
   <span class="k">if</span> node.ids ≠ ∅: output(word, node.ids)
   <span class="k">for each</span> (ch, child) <span class="k">in</span> sorted(node.children):
     TRAVERSE(child, word + ch)</pre>
+          <h4>C++ implementation</h4>
 <pre class="code">std::vector&lt;Match&gt; Trie::all() <span class="k">const</span> {
     std::vector&lt;Match&gt; out;
     std::<span class="t">string</span> word;
     collect(root.get(), word, out);   <span class="c">// same DFS, starting at root</span>
     <span class="k">return</span> out;
 }</pre>
-        </div>
+        </details>
       </div>
     </div>
   </div>
@@ -550,7 +566,7 @@ DFS(node, word):
     <div class="sec-head reveal">
       <span class="num">07 — ALGORITHM COMPLEXITY</span>
       <h2>What each operation costs, and why</h2>
-      <p class="lead"><b>L</b> = length of the word. <b>P</b> = length of the prefix. <b>V</b> = descendant nodes visited below the prefix node. <b>R</b> = report references returned. With a hash map or fixed array of children, each edge lookup is O(1) on average. With a balanced map (as in the C++ version) it is O(log Σ), where Σ is at most the alphabet size (a small constant).</p>
+      <p class="lead">Big O describes how the work grows. To reach “pen” we follow three letters. To show all matches, we also visit the branches below it and collect four report IDs.</p>
     </div>
     <div class="grid-2">
       <div class="table-wrap reveal">
@@ -567,25 +583,26 @@ DFS(node, word):
         </table>
       </div>
       <div class="card reveal">
-        <h3>Space considerations</h3>
-        <p>Memory depends on the <b>number of allocated nodes</b> and on how each node stores its children.</p>
+        <h3>How much memory does the tree use?</h3>
+        <p>Count each new letter once along a path. Leave out the root.</p>
         <ul class="clean">
-          <li>Worst case: no shared prefixes, so total nodes = sum of all word lengths.</li>
-          <li>Shared prefixes reduce nodes: “pen”, “pencil”, “pendant” need 10 nodes, not 16.</li>
-          <li>A fixed array of 26+ child pointers per node is fast but wastes memory when most slots are empty.</li>
-          <li>A hash map or balanced map (used here) allocates only existing children but has per-entry overhead.</li>
-          <li>Duplicate names add only an ID to an existing node, not new nodes.</li>
+          <li><b>pen</b> creates 3 nodes.</li>
+          <li><b>pencil</b> reuses “pen” and adds 3 nodes for “cil”.</li>
+          <li><b>pendant</b> adds 4 more for “dant”.</li>
+          <li>A second <b>pen</b> adds one report ID and no nodes.</li>
         </ul>
+        <p><b>3 + 3 + 4 = 10 letter nodes.</b> Each stores links to the next letters. Those links also take memory.</p>
       </div>
     </div>
 
-    <h3 style="margin-top:48px" class="reveal">Comparison with other data structures</h3>
-    <p class="muted reveal">n = number of stored names, L = name length, P = prefix length, k = number of matches.</p>
+    <p class="cost-key"><b>Reading the table</b> · L counts letters in a name, P letters in a prefix, V extra nodes visited, R report IDs collected and N all nodes. We assume a fixed alphabet and count the work of walking the tree separately from copying results.</p>
+    <details class="study"><summary>Compare the Trie with other data structures</summary>
+    <p class="muted reveal">n counts stored names and k counts matches. A sorted list can narrow the search by checking its middle entry. A hash table works well when you know the whole name.</p>
     <div class="table-wrap reveal">
       <table>
         <thead><tr><th>Structure</th><th>Prefix search</th><th>Exact search</th><th>Insert</th><th>Advantages</th><th>Disadvantages</th></tr></thead>
         <tbody>
-          <tr class="hl"><td><b>Trie</b></td><td><code>O(P + V + R)</code></td><td><code>O(L)</code></td><td><code>O(L)</code></td><td>Cost does not grow with n. Natural autocomplete; alphabetical order for free.</td><td>Many small nodes give high memory overhead; prefix-only matching.</td></tr>
+          <tr class="hl"><td><b>Trie</b></td><td><code>O(P + V + R)</code></td><td><code>O(L)</code></td><td><code>O(L)</code></td><td>Reaching a prefix takes one step per letter. Listing matches depends on how many we find.</td><td>Many small nodes give high memory overhead; prefix-only matching.</td></tr>
           <tr><td>Unsorted array</td><td><code>O(n·P)</code></td><td><code>O(n·L)</code></td><td><code>O(1)</code> amortised</td><td>Simplest; compact; cache-friendly; fast for small n.</td><td>Every search scans everything.</td></tr>
           <tr><td>Sorted array + binary search</td><td><code>O(P log n + k)</code></td><td><code>O(L log n)</code></td><td><code>O(n)</code></td><td>Compact; prefix range found by binary search.</td><td>Insert/delete shift elements.</td></tr>
           <tr><td>Linked list</td><td><code>O(n·P)</code></td><td><code>O(n·L)</code></td><td><code>O(1)</code></td><td>Cheap insert/delete at a known position.</td><td>Linear search; poor cache locality.</td></tr>
@@ -595,6 +612,7 @@ DFS(node, word):
         </tbody>
       </table>
     </div>
+    </details>
   </div>
 </section>
 
@@ -603,8 +621,8 @@ DFS(node, word):
   <div class="container">
     <div class="sec-head reveal">
       <span class="num">08 — PERFORMANCE ANALYSIS</span>
-      <h2>Measured in your browser, not claimed</h2>
-      <p class="lead">Synthetic item names are generated from a fixed seed, so every run uses identical data. Each method runs repeatedly and the <b>median</b> time is shown. Both methods must return the same IDs. Results depend on your device, browser and prefix. Short, common prefixes favour the linear scan more than you might expect.</p>
+      <h2>When is a simple list faster?</h2>
+      <p class="lead">Compare two ways to find the same reports. A <b>linear scan</b> checks each name. The Trie follows the letters first. Try “red water bottle”, then “b”. A lower time is faster. The median is the middle time after sorting repeated measurements.</p>
     </div>
     <div id="bench-app" class="card">
       <div class="bench-form">
@@ -663,7 +681,7 @@ DFS(node, word):
           <template><h3>Trie Data Structure</h3><p>The in-memory index. Built on page load from active LocalStorage records; updated in place on insert, return and delete. Stores only names and IDs, not full records.</p><p class="small muted">File: <code>js/trie.js</code> (classes <code>TrieNode</code>, <code>Trie</code>)</p></template></button>
         <div class="arch-arrow"><svg class="ic"><use href="#i-down"/></svg></div>
         <button class="arch-step" type="button"><span class="ix">4</span><span>Prefix Search / Exact Search<small>autocomplete() · search()</small></span>
-          <template><h3>Prefix / Exact Search</h3><p>Typing calls <code>autocomplete(prefix, 8)</code> for suggestions and <code>prefixIds(prefix)</code> for the result list. Both walk P nodes, then DFS the subtree.</p></template></button>
+          <template><h3>Prefix / Exact Search</h3><p>Typing calls <code>autocomplete(prefix, 8)</code> for suggestions and <code>prefixIds(prefix)</code> for the result list. Both follow the typed letters and then check the branches below them.</p></template></button>
         <div class="arch-arrow"><svg class="ic"><use href="#i-down"/></svg></div>
         <button class="arch-step" type="button"><span class="ix">5</span><span>Matching Item IDs<small>e.g. CT-0001, CT-0002</small></span>
           <template><h3>Matching Item IDs</h3><p>The Trie returns report IDs, not records. This keeps the index small and lets many reports share one item name.</p></template></button>
@@ -684,7 +702,7 @@ DFS(node, word):
   <div class="container">
     <div class="sec-head reveal">
       <span class="num">10 — LIMITATIONS &amp; FUTURE WORK</span>
-      <h2>Honest limits, and how to go further</h2>
+      <h2>What can the demo do better?</h2>
     </div>
     <div class="grid-2">
       <div class="card reveal">
@@ -701,8 +719,8 @@ DFS(node, word):
       <div class="card reveal">
         <h3><svg class="ic" style="color:var(--amber)"><use href="#i-zap"/></svg> Proposed improvements <span class="tag-future">not implemented</span></h3>
         <ul class="clean">
-          <li><b>Radix tree compression</b> to merge single-child chains and cut node count.</li>
-          <li><b>Fuzzy search</b> with <b>Levenshtein distance</b> (bounded edit distance while traversing the Trie) to tolerate typos.</li>
+          <li><b>Radix tree compression</b> could store a chain like “dant” as one link.</li>
+          <li><b>Fuzzy search</b> could suggest “wallet” if someone types “walet”.</li>
           <li><b>Word-level indexing:</b> insert every word of a name (“water”, “bottle”) to match the middle of names.</li>
           <li><b>Database integration</b> (e.g. a server with PostgreSQL) for shared, durable records.</li>
           <li><b>University authentication</b> (campus single sign-on) so reports are tied to real accounts.</li>
@@ -784,6 +802,24 @@ DFS(node, word):
   </div>
 </section>
 
+<section class="block alt" id="practice">
+  <div class="container">
+    <div class="sec-head">
+      <span class="num">VIVA PRACTICE</span>
+      <h2>Can you explain the result?</h2>
+      <p class="lead">Predict each answer, then open it to check your reasoning.</p>
+    </div>
+    <div class="practice-list">
+      <details class="study"><summary>Why is a Trie a non-linear data structure?</summary><p>One node can lead to several children. After “pen”, the next letter can be c in “pencil” or d in “pendant”. A list has one next item at each step.</p></details>
+      <details class="study"><summary>Is “pe” a word in our sample?</summary><p>No. The path exists, but no report ends there. That makes it a valid prefix. A complete name needs at least one report ID at its final node.</p></details>
+      <details class="study"><summary>Why do three names give four results?</summary><p>Two reports end at “pen”. One ends at “pencil” and one at “pendant”. That gives 2 + 1 + 1 = 4 reports. <a href="#top">Compare the searches</a>.</p></details>
+      <details class="study"><summary>What stays after we return both pens?</summary><p>Exact search for “pen” finds nothing. “pencil” and “pendant” still need those letters. Pruning means removing a node only when it has no report IDs and no children. <a href="#scenario-sec">Run the six steps</a>.</p></details>
+      <details class="study"><summary>Does O(P) include showing all matches?</summary><p>No. P is the number of letters typed. Reaching “pen” takes three steps. Listing results takes more work because we follow the remaining branches and collect their IDs.</p></details>
+      <details class="study"><summary>Can two students see each other’s reports?</summary><p>Only if they use the same browser storage for this site. A campus-wide version would need a shared database and staff checks before returning items.</p></details>
+    </div>
+  </div>
+</section>
+
 <!-- ===================== N. DOWNLOADS ===================== -->
 <section class="block" id="downloads">
   <div class="container">
@@ -797,6 +833,8 @@ DFS(node, word):
       <a class="card dl reveal" href="docs/CampusTrace-Presentation.pptx" download><span class="icon-tile amber" style="margin:0"><svg class="ic"><use href="#i-present"/></svg></span><div><h4>Presentation (PowerPoint)</h4><p>12-slide presentation with speaker notes.</p><span class="fmt">PPTX</span></div></a>
       <a class="card dl reveal" href="downloads/CampusTrace-source.zip" download><span class="icon-tile" style="margin:0"><svg class="ic"><use href="#i-box"/></svg></span><div><h4>Complete source code</h4><p>Website, JS, CSS, C++, docs and tests.</p><span class="fmt">ZIP</span></div></a>
       <a class="card dl reveal" href="cpp/campustrace.cpp" download><span class="icon-tile" style="margin:0"><svg class="ic"><use href="#i-code"/></svg></span><div><h4>C++17 Trie implementation</h4><p>Menu-driven console program. <code>g++ -std=c++17</code></p><span class="fmt">CPP</span></div></a>
+      <a class="card dl reveal" href="docs/CampusTrace-Viva.pdf" download><span class="icon-tile" style="margin:0"><svg class="ic"><use href="#i-msg"/></svg></span><div><h4>Presentation and viva guide</h4><p>Five-minute walkthrough and eight practice questions.</p><span class="fmt">PDF</span></div></a>
+      <a class="card dl reveal" href="docs/CampusTrace-Report.docx" download><span class="icon-tile" style="margin:0"><svg class="ic"><use href="#i-file"/></svg></span><div><h4>Editable report</h4><p>Open the report in Microsoft Word.</p><span class="fmt">DOCX</span></div></a>
     </div>
   </div>
 </section>

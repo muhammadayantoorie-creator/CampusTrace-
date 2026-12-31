@@ -344,19 +344,26 @@
       { label: 'Search “pen”', run: () => { viz.opPrefix('pen'); const r = viz.trie.autocomplete('pen').results; return 'Prefix “pen” → ' + r.map(m => m.word + ' [' + m.ids.join(', ') + ']').join('; '); } },
       { label: 'Return pen report S-01', run: () => { const r = viz.trie.remove('pen', 'S-01'); viz._resetPlayback('S-01 marked returned and removed from the Trie.'); viz.opSearch('pen'); return `Removed S-01 → pruned ${r.pruned.length} nodes. Exact search “pen” still finds: ${viz.trie.search('pen').ids.join(', ') || 'nothing'}.`; } },
       { label: 'Return pen report S-02', run: () => { const r = viz.trie.remove('pen', 'S-02'); viz._resetPlayback('S-02 removed.'); viz.opPrefix('pen'); return `Removed S-02 → pruned ${r.pruned.length} nodes (the p-e-n path is still used). “pen” is no longer a word, but prefix “pen” still returns: ${viz.trie.autocomplete('pen').results.map(m => m.word).join(', ')}.`; } },
-      { label: 'Delete “pendant”', run: () => { const before = viz.trie.nodeCount; viz.opDelete('pendant'); return `Deleting pendant prunes only its private branch d-a-n-t (4 nodes) once the animation commits. Nodes before: ${before}.`; } },
-      { label: 'Search “pen” again', run: () => { viz.opPrefix('pen'); return 'Only “pencil” remains under the pen prefix — shared nodes were kept, unused nodes were removed.'; } }
+      { label: 'Delete “pendant”', run: () => { const before = viz.trie.nodeCount; viz.opDelete('pendant'); return `The letters in “dant” belong only to pendant. Deleting it removes four nodes. Nodes before: ${before}.`; } },
+      { label: 'Search “pen” again', run: () => { viz.opPrefix('pen'); const names = viz.trie.autocomplete('pen').results.map(m => m.word);
+        return 'Names still starting with “pen”: ' + (names.join(', ') || 'none') + '.'; } }
     ];
     const list = box.querySelector('#scenario-steps');
     steps.forEach((s, i) => {
       const b = document.createElement('button');
-      b.className = 'scenario-step'; b.type = 'button';
+      b.className = 'scenario-step'; b.type = 'button'; b.disabled = i !== 0;
       b.innerHTML = `<span class="n">${i + 1}</span>${esc(s.label)}`;
       b.addEventListener('click', () => {
         viz._flush();
-        list.querySelectorAll('.scenario-step').forEach((x, j) => x.classList.toggle('done', j <= i));
+        if (i === 0) out.replaceChildren();
+        list.querySelectorAll('.scenario-step').forEach((x, j) => {
+          x.classList.toggle('done', j <= i);
+          x.disabled = j !== 0 && j !== i + 1;
+        });
         const li = document.createElement('li'); li.textContent = s.run(); out.appendChild(li);
-        document.getElementById('visualizer').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        // Keep the controls and the running explanation together during a talk.
+        const next = list.children[i + 1] || list.children[0];
+        next.focus({ preventScroll: true });
       });
       list.appendChild(b);
     });

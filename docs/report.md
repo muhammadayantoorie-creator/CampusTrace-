@@ -28,78 +28,77 @@
 
 ## Abstract
 
-A student looking for a lost wallet may have to search several chat groups and check a paper register. CampusTrace gives students a single list of reports to search. Typing “wa” finds names such as “wallet” and “watch”. A **Trie (prefix tree)** follows one edge per character to reach the matching branch in O(P) time for a prefix of length P. Listing the matches takes additional work that depends on the size of that branch.
+A student loses a blue pen in the library. Someone else finds a black pen in a lab. Both reports use the name “pen”. CampusTrace lets students search for the name and check the location and description of each item.
 
-We implemented the index in JavaScript and C++17. Each complete name stores a set of report IDs, so returning one pen leaves other pen reports searchable. The browser demo saves reports locally and shows how each operation changes the tree. All 19 JavaScript tests and 13 C++ self-tests passed.
+The project uses a **Trie**, a tree that stores words one letter at a time. Words that start alike use the same path. A number called a report ID tells us which report belongs to which item. We built the tree in JavaScript for the website and in C++17 for a console program.
 
-On 50,000 synthetic reports, “red water bottle” matched 115 records. The Trie took 0.0368 ms per search and the linear scan took 0.6577 ms. The prefix “b” matched 10,708 records, and the linear scan took 0.7693 ms compared with 9.9952 ms for the Trie. These results show why the number of matches matters when choosing a search method.
+**One search, three questions**
+
+| Question | Sample result | Reason |
+|---|---|---|
+| Is “pe” a complete name? | 0 reports | No name ends here. |
+| Is “pen” a complete name? | 2 reports | Two reports end here. |
+| What starts with “pen”? | 4 reports | Two pens, a pencil and a pendant match. |
+
+We tested the operations and compared the tree with a list of 50,000 sample reports. The tree was faster when few names matched. The list was faster for “b”, which matched over 10,000 reports. Section 11 shows the measurements.
+
+The prototype saves reports in one browser. A shared campus service would need a central database.
 
 ---
 
 ## 1. Introduction
 
-Data structures decide how quickly a program can answer questions about its data. Choosing one is not only about theory: it should follow from the questions users actually ask. In a lost-and-found system the most common question is “has anyone reported an item like mine?”, and users ask it by typing the beginning of an item name.
+A prefix is the beginning of a word. For example, “pe” is a prefix of “pen”, “pencil” and “pendant”. Our main question was how to find names while a student is still typing.
 
-This project studies the **Trie**, a tree-based structure for strings, and applies it to campus lost-and-found. The result, **CampusTrace**, is a complete static website that can run locally or on GitHub Pages, plus a standalone C++17 implementation.
+CampusTrace has two parts. The dashboard keeps each report and its details. The Trie acts like an index at the back of a book. It tells the dashboard which reports to open.
 
 ## 2. Problem Statement
 
-Students frequently lose wallets, ID cards, headphones, keys, notebooks, pens and chargers. Current practice has these problems:
+A report in a group chat can be hard to find if the owner checks a different group. A paper register can keep the reports together, but finding every match means checking each entry. Even after finding a match, a student needs to know whether someone has already collected the item.
 
-1. **Scattered channels.** Reports are spread across WhatsApp groups, notice boards and manual registers.
-2. **Separate searches.** A chat search covers one source. Students still have to check paper records by hand.
-3. **Inconsistent naming.** The same item is written as “ID card”, “id-card” or “Id Card”.
-4. **Unclear status.** An old message may still appear in searches after someone returns the item.
-5. **Effort grows with volume.** Finding a match means reading every entry, so the work grows linearly with the number of reports.
+Consider these two records from the demo.
 
-The problem to solve is: *store lost and found reports so that a student can find matching items quickly while typing, even as the number of reports grows, and so that items can be cleanly removed when they are returned.*
+| Report ID | Item and status | Details |
+|---|---|---|
+| CT-0001 | Lost pen | Blue ballpoint, Main Library |
+| CT-0002 | Found pen | Black gel pen, Computer Lab 3 |
+
+The same name appears twice. The system must keep both reports separate. If the owner collects the black pen, the blue pen should still appear in searches.
 
 ## 3. Objectives
 
-1. Choose a suitable data structure and justify it for a real campus problem.
-2. Implement a real Trie with insert, exact search, prefix search, autocomplete, deletion with pruning, and traversal.
-3. Support duplicate item names and case- and space-insensitive input.
-4. Build a working dashboard: report lost or found items, search with live autocomplete, filter, mark returned, delete, and persist data.
-5. Visualise the Trie and animate each operation for teaching.
-6. Measure performance honestly against a linear search.
-7. Provide an equivalent C++17 implementation, documentation and tests.
+1. Let a student add, search and return items in a browser.
+2. Use a Trie to suggest names as the student types.
+3. Keep reports with identical names separate by assigning each one an ID.
+4. Show how the tree changes during each operation.
+5. Test the JavaScript and C++ versions and compare the Trie with a list.
 
 ## 4. Selected Data Structure: the Trie
 
-A **Trie** (from *retrieval*; Fredkin, 1960) is a rooted tree in which:
+A **Trie** (pronounced “try”) is a tree for storing and finding words. Each point in a tree is a **node**. A line connecting two nodes is an **edge**.
 
-- the **root** represents the empty string;
-- each **edge** is labelled with one character;
-- the path from the root to a node spells a **prefix**;
-- a node where a stored word ends is a **terminal node** (end-of-word marker).
+- The **root** is where every search starts. It represents an empty name.
+- Each step follows one letter to the next node, called a **child**.
+- A **terminal node** marks a complete name. In our project it holds one or more report IDs.
 
 Words with a common beginning share the nodes of that beginning. For example, *pen*, *pencil* and *pendant* share p → e → n.
 
-**Why it is non-linear.** In linear structures (arrays, linked lists, stacks, queues) every element has at most one successor. In a Trie a node can have many children, one per distinct next character, so the elements form a hierarchy rather than a sequence.
+**Why is the Trie non-linear?** After “pen”, we can follow c towards “pencil” or d towards “pendant”. One node can have several children. In a linked list, each item has only one next link.
 
-**Node design in CampusTrace.**
+**Can a name end in the middle of a path?** Yes. The n in “pen” holds the two pen IDs. It also has children for longer names. This explains how the same path can be both a complete name and a prefix.
 
-| Field | Purpose |
+| Part of a node | What it does |
 |---|---|
-| `children` | Map from character to child node (only existing edges use memory) |
-| `ids` | Set of report IDs whose item name ends here; non-empty means terminal |
-| `parent` | Parent pointer (JavaScript), used for bottom-up pruning |
-| `uid` | Unique number for drawing the node in the SVG visualizer (JavaScript) |
+| children | Links each next letter to a child. |
+| ids | Keeps a separate ID for every report ending here. |
+| parent | Lets JavaScript step back when removing unused letters. |
+| uid | Lets the website identify a node in the drawing. |
 
-Storing a **set of IDs** instead of a boolean is the key design decision. Two reports named “pen” share one terminal node holding two IDs, and removing one report leaves the other searchable.
+## 5. Why We Chose a Trie
 
-## 5. Justification
+Imagine searching for “pen” in an unsorted list. To find all the matches we have to check every report, including “wallet” and “phone”. A Trie lets us follow p, e and n. As soon as we follow e, we leave the branch for “phone” behind.
 
-| Need of the application | How the Trie meets it |
-|---|---|
-| Suggest items while the user types | Walk the typed prefix in O(P), then list only that subtree |
-| Speed should not degrade as reports grow | Prefix walk cost depends on P, not on the number of reports n |
-| Alphabetical suggestions | Visiting children in sorted order yields sorted results |
-| Duplicate names | Terminal node stores a set of report IDs |
-| Remove returned items | Deletion in O(L) with pruning of unused nodes |
-| Common prefixes (pen / pencil / pendant) | Shared prefixes are stored once |
-
-**Alternatives considered.** An *array or linked list* is simple but must compare the prefix with all n names: O(n·P). A *hash table* gives O(L) exact lookup but cannot answer prefix queries without scanning all keys, because hashing does not preserve prefixes. A *balanced BST* or *sorted array* supports prefix ranges in O(P log n + k) but compares whole strings at each step, and a sorted array has O(n) insertion. A *radix tree* has the same advantages as a Trie with fewer nodes, but its insert and delete are harder to implement and explain. The Trie is the clearest fit for prefix search in a teaching project. Section 10 compares these in detail.
+The tree takes extra memory for links between letters. We chose it because the dashboard offers suggestions with each keystroke. Section 10 compares the alternatives.
 
 ## 6. System Architecture
 
@@ -113,20 +112,18 @@ Results Dashboard ◄── Item Records ◄────────────
   return / delete)      Map<id, record>)             CT-0002)
 ```
 
-- **User Interface** (`index.html`, `css/style.css`, `js/app.js`) collects reports and the search query.
-- **Input normalization** (`normalize()` in `js/trie.js`) makes “  Water BOTTLE ” and “water bottle” identical.
-- **Trie** (`js/trie.js`) indexes item names of *active* reports only. It is rebuilt from LocalStorage on every page load.
-- **Search** returns report IDs. A `Map` from ID to record resolves each ID in O(1) average time, so no record list is scanned.
-- **Records** are stored as JSON in LocalStorage (`campustrace.records.v1`).
-- **Return / delete** actions call `trie.remove(name, id)`, save, and re-render.
-
-The **visualizer** (`js/visualizer.js`) keeps its own Trie instance so that experiments do not change dashboard data, and draws it from the real node objects. The **benchmark** (`js/benchmark.js`) builds fresh Tries from seeded synthetic data.
+1. **Input.** A student types “ PEN ”. The website removes spaces at the ends and changes capital letters to lower case.
+2. **Search.** The tree follows p, e and n. It finds two IDs at n and two more on the branches below it.
+3. **Display.** The dashboard uses the IDs to fetch the four reports. Each card shows the location, date and description.
+4. **Update.** When a student marks a report as returned, the dashboard keeps its history and removes its ID from the active search tree.
 
 ## 7. Algorithms and Pseudocode
 
-Notation: L = word length, P = prefix length, V = descendant nodes visited, R = report references returned, N = total nodes.
+Pseudocode describes the steps of an algorithm in plain language. WALK means “start at the root and follow one letter at a time”. If a link is missing, the walk fails. In the examples below, L counts letters in a name and P counts letters in a prefix. Section 9 explains the other symbols.
 
 ### 7.1 Insertion — O(L)
+Insert “pen” once to create three nodes. Insert another pen to add an ID at n. The second report needs no new letters.
+
 ```
 INSERT(word, id):
     node <- root
@@ -137,6 +134,8 @@ INSERT(word, id):
 ```
 
 ### 7.2 Exact search — O(L)
+Follow p and e. The path exists, but no report ends there. Exact search for “pe” fails. One more letter reaches “pen” and its two IDs.
+
 ```
 SEARCH(word):
     node <- root
@@ -147,11 +146,15 @@ SEARCH(word):
 ```
 
 ### 7.3 Prefix search — O(P)
+Ask whether any name starts with “pe”. The path exists, so the answer is yes. This operation only answers yes or no.
+
 ```
 STARTS_WITH(prefix): return WALK(normalize(prefix)) != NULL
 ```
 
 ### 7.4 Autocomplete — O(P + V + R)
+Start at “pen”. Collect its two IDs. Follow one branch to “pencil”, come back and follow the next to “pendant”. Exploring one branch before moving to the next is depth-first search (DFS).
+
 ```
 AUTOCOMPLETE(prefix):
     node <- WALK(prefix);  if node = NULL: return []
@@ -160,6 +163,8 @@ AUTOCOMPLETE(prefix):
 ```
 
 ### 7.5 Deletion with safe pruning — O(L)
+Return both pens. Their IDs disappear, but “pencil” and “pendant” still need the path. Delete “pendant” next. We can now remove t, n, a and d in that order. This cleanup is called pruning.
+
 ```
 REMOVE(word, id):
     node <- WALK(word)
@@ -173,6 +178,8 @@ REMOVE(word, id):
 Pruning stops at the first node that is terminal or has another child, so words that share the prefix are never damaged.
 
 ### 7.6 Traversal — O(N + R)
+Start at the root and visit every branch. Record each complete name and its IDs. This lists all the names in the tree.
+
 ```
 TRAVERSE(node, word):
     if node.ids not empty: output(word, node.ids)
@@ -183,26 +190,33 @@ Full pseudocode is in `docs/algorithms.md`.
 
 ## 8. Implementation
 
-### 8.1 Technology
-HTML5, CSS3 (custom design system with light and dark themes), vanilla JavaScript, inline SVG, LocalStorage, and C++17. There are no frameworks, no backend and no paid APIs. The web fonts are stored with the project, so the site needs no internet connection and runs fully offline.
+### 8.1 How the website works
 
-### 8.2 JavaScript Trie (`js/trie.js`)
-- `TrieNode` with `children: Map`, `ids: Set`, `parent`, `uid`.
-- `Trie` with `insert`, `search`, `startsWith`, `autocomplete(prefix, limit)`, `prefixIds`, `remove`, `traverse`, `trace`, `clear`, `stats`.
-- Autocomplete uses an explicit stack (iterative DFS), which avoids deep recursion.
-- `remove` returns the list of pruned nodes, so the UI can report “pruned 4 nodes”.
-- Searching never uses `Array.filter`, `startsWith` or a scan of the record list. It always walks `TrieNode` pointers.
+HTML provides the forms and buttons. CSS controls their layout and colours. JavaScript connects these controls to the Trie. All files, including fonts, come with the project.
 
-### 8.3 Dashboard (`js/app.js`)
-Each report has a unique ID (`CT-0001`, …), name, type (lost or found), category, location, date, description and status (active or returned). On load, active records are inserted into a new Trie. Typing in the search box calls `autocomplete(q, 8)` for suggestions and `prefixIds(q)` for results. Filters apply by type and status. “Mark returned” and “Delete” call `trie.remove`. “Reset demo data” restores the 12 demonstration reports.
+### 8.2 The search tree in JavaScript
 
-### 8.4 Visualizer (`js/visualizer.js`)
-The Trie is laid out left to right (depth on the x-axis, leaves spaced on the y-axis, parents centred over their children) and drawn as SVG. Each operation is converted into a list of steps by walking the real nodes. Each step records the current node, the visited nodes and edges, the matches, the new nodes and the nodes to be pruned, plus an explanation. Play, pause, step, reset and a speed slider control playback. Counters show nodes visited, the current step, total nodes and the word and report counts.
+In `js/trie.js`, a Map pairs each letter with its child node. A Set keeps the report IDs at the end of a name. A Set stores each ID only once, so entering the same ID twice cannot create an extra match.
 
-### 8.5 C++17 program (`cpp/campustrace.cpp`)
-Uses `std::unique_ptr<TrieNode>` children inside a `std::map<char, …>`, so erasing a child frees its whole subtree automatically, with no manual `delete`. Deletion is recursive: each call returns whether the caller should erase the child. A `LostAndFound` class keeps records in a `std::map` and the Trie as an index. The menu supports reporting, exact and prefix search, returning, deleting, listing, printing the Trie and a self-test (`--selftest`).
+### 8.3 The dashboard
+
+The browser saves records in localStorage. When the page opens, `js/app.js` rebuilds the tree from active reports. Typing in the dashboard shows up to eight suggested names. The list below the suggestions shows all matching reports that pass the filters.
+
+### 8.4 The visualizer
+
+The visualizer draws a separate tree. Choose “Exact search” for “pe” and step through the letters. Then try “Prefix / Autocomplete”. Both searches reach e. Only autocomplete continues to the longer names. Experiments here leave the dashboard unchanged.
+
+### 8.5 The C++17 program
+
+The console program in `cpp/campustrace.cpp` uses the same rules. A map keeps the next letters in order. A set keeps the report IDs. During deletion, the program checks each node on the way back to the root. It removes an empty node only if it has no children.
 
 ## 9. Time and Space Complexity
+
+Big O tells us how the work grows as the input grows. It does not measure seconds. O(P) means that doubling the prefix length can double the number of letters we follow.
+
+**Count the steps for “pen”.** We follow 3 letters (P). Below n we visit 3 more letters for “cil” and 4 for “dant”, so V is 7. We collect 4 report IDs (R). Reaching the prefix and listing its matches are separate parts of the work.
+
+L is the full name length. N counts all nodes, including the root. The table assumes a fixed alphabet and counts tree operations. Copying IDs for an exact match also costs time for each ID copied.
 
 | Operation | Time | Explanation |
 |---|---|---|
@@ -213,20 +227,19 @@ Uses `std::unique_ptr<TrieNode>` children inside a `std::map<char, …>`, so era
 | Autocomplete | O(P + V + R) | walk prefix, visit V subtree nodes, copy R IDs |
 | Traversal | O(N + R) | each node once |
 
-Child lookup is O(1) on average with a JavaScript `Map`. It is O(log Σ) with C++ `std::map`, where Σ (the alphabet size) is a small constant.
+**Memory.** Count only the letter nodes. “pen” needs 3. “pencil” reuses them and adds 3. “pendant” adds 4. That makes 10 letter nodes plus the root. A second pen adds one ID. Memory grows with the number of nodes and report IDs.
 
-**Space.** Memory depends on the **number of allocated nodes** and on the **child representation**. In the worst case (no shared prefixes) the node count equals the total number of characters of all distinct names. Shared prefixes reduce this: pen, pencil and pendant need 10 nodes instead of 16. A fixed array of child pointers per node is fast but wastes space on empty slots. A map stores only existing children but has per-entry overhead. Duplicate names add only an ID, not nodes. In the benchmark, 50,000 synthetic names produced 75,681 nodes.
+## 10. Comparison with Other Data Structures
 
-## 10. Comparison with Alternative Data Structures
-
-| Structure | Prefix search | Exact search | Insert | Advantages | Disadvantages |
-|---|---|---|---|---|---|
-| **Trie** | O(P + V + R) | O(L) | O(L) | independent of n; natural autocomplete; sorted output | high memory overhead; prefix-only |
-| Unsorted array | O(n·P) | O(n·L) | O(1) amortised | simple, compact, cache-friendly | every query scans all data |
-| Linked list | O(n·P) | O(n·L) | O(1) | cheap insert and delete | linear search; poor locality |
-| Hash table | needs full scan | O(L) average | O(L) average | best exact lookup | no prefix or ordering support |
-| Balanced BST | O(L log n + k) | O(L log n) | O(L log n) | ordered; range queries | full-string comparisons; depends on n |
-| Radix tree | O(P + V + R) | O(L) | O(L) | far fewer nodes than a Trie | complex edge splitting and merging |
+| Structure | How it finds “pen” matches | Main trade-off |
+|---|---|---|
+| Trie | Follows p, e and n, then checks the branches below. | Extra memory for links. |
+| Unsorted array | Checks the start of each name. | Simple and fast for small lists. |
+| Linked list | Follows links from one report to the next. | Must visit each report to find every match. |
+| Hash table | Looks up an exact name using a key. | A prefix needs a scan without another index. |
+| Sorted array | Checks the middle to narrow the search. | A new entry may shift other entries. |
+| Balanced search tree | Uses alphabetical order to narrow the search. | Insertions may require rearranging the tree. |
+| Radix tree | Groups a chain of letters into one link. | Uses fewer nodes but updates are harder. |
 
 ## 11. Testing and Actual Results
 
@@ -259,10 +272,15 @@ All **19 of 19 tests passed** (Node v24.15.0):
 Compiled with MinGW g++ 6.3.0 using `-std=c++17 -Wall -Wextra -O2`, with **no warnings**. **13 of 13 checks passed**. They cover the empty Trie, empty input, the pen prefix, duplicates, case and spaces, prefix versus word, nonexistent words, returning one and then both pens, the unchanged node count, pruning exactly 4 nodes for pendant, deleting nonexistent reports, and full pruning to the root.
 
 ### 11.3 Browser tests
-Automated end-to-end checks in headless Google Chrome (`tests/browser.check.js`): **46 of 46 checks passed**. They cover the dashboard, persistence, the visualizer, the scenario, the benchmark, presentation navigation, the team section (exact names and registration numbers), every local link and download, responsive layouts, dark mode and the browser console.
+Chrome passed **48 of 48 checks** in `tests/browser.check.js`. These included the three homepage searches, the code and practice panels, saving reports, returning items, stepping through the tree, using the slides and opening the site on small screens.
 
 ### 11.4 Search performance on synthetic reports
-Setup: seeded synthetic names (e.g. “blue water bottle pro 512”), 3 warm-up runs, then 21 timed trials per method. Browsers coarsen `performance.now()`, so each trial repeats the call until it lasts at least 2 ms and reports **time per call**. The table shows the median of the 21 trials, measured with Node v24.15.0 on the development laptop (`node tests/benchmark.node.js`). Both methods returned **identical result sets in every case**. Times are in milliseconds per search.
+
+We compared the Trie with a linear scan, which checks each name in a list. We used computer-generated names so both methods searched the same records. Both returned the same IDs in every test.
+
+After three practice runs, we timed each method 21 times in Node.js v24.15.0. We sorted the times and used the middle value, called the **median**. The tables show milliseconds per search. A smaller time is faster. The build column shows the separate cost of creating the tree.
+
+**How to read the ratio.** Divide the scan time by the Trie time. Above 1 means the Trie was faster. Below 1 means the scan was faster.
 
 **Prefix “red water bottle” (selective)**
 
@@ -291,38 +309,32 @@ Setup: seeded synthetic names (e.g. “blue water bottle pro 512”), 3 warm-up 
 | 10,000 | 2.5518 | 0.1247 | 0.05× | 5,653 | 2,131 |
 | 50,000 | 9.9952 | 0.7693 | 0.08× | 16,188 | 10,708 |
 
-**Interpretation.**
+**What do the results mean?**
 
-- For a selective prefix the Trie visits a few hundred nodes, while the linear scan compares tens of thousands of characters. The Trie’s advantage grows with the dataset: from 1.3× at 100 records to about **18× at 50,000** records.
-- For a one-letter prefix the Trie must traverse and collect a very large subtree (O(V + R) dominates). The plain loop over a contiguous array was **about 13× faster** at 50,000 records and faster still on small datasets. The Trie is not always faster.
-- On the smallest dataset (100 records) the two methods are within microseconds of each other, and the linear scan can win.
-- Building the Trie costs about 0.2–0.4 s for 50,000 names, paid once when data is loaded.
-- Numbers vary between runs and machines. The in-browser benchmark lets the examiner reproduce them.
+- At 50,000 records, “red water bottle” matched 115 reports. The scan took 0.6577 ms and the Trie took 0.0368 ms. Dividing gives about 18, so the Trie was about 18 times faster in this test.
+- At the same size, “b” matched 10,708 reports. The tree had to visit many branches. The scan took 0.7693 ms and the Trie took 9.9952 ms. This time the scan was about 13 times faster.
+- The browser can repeat this comparison. Times vary by device and by the prefix chosen.
 
 ## 12. Limitations
 
-1. **Memory overhead.** Each character is a node object with its own `Map` and `Set`.
-2. **Spelling mistakes.** “walet” finds nothing. Matching is exact on the prefix.
-3. **Prefix-only.** “bottle” does not find “water bottle”.
-4. **LocalStorage.** Limited (about 5 MB), per browser and device, and lost if site data is cleared.
-5. **No multi-user synchronisation.** Each visitor has a separate copy of the data.
-6. **No ownership verification.** Anyone can mark an item as returned.
-7. **Large result sets.** Very short prefixes make autocomplete visit large subtrees (shown in the benchmark). The dashboard limits suggestions to 8 to keep typing responsive.
+1. “walet” misses “wallet” because the letters must match.
+2. “bottle” misses “water bottle” because we search from the beginning.
+3. A short prefix may produce many results. Collecting them takes time.
+4. Each node needs memory for its links and report IDs.
+5. Reports stay in one browser. Clearing site data can erase them.
+6. The demo cannot verify that a person owns an item.
 
-## 13. Future Improvements (proposed, not implemented)
+## 13. Future Improvements
 
-- **Radix tree compression**: merge single-child chains (d → a → n → t becomes “dant”) to reduce nodes.
-- **Fuzzy search with Levenshtein distance**: traverse the Trie while maintaining one row of the edit-distance table per level, and prune branches whose minimum distance exceeds a threshold.
-- **Word-level or suffix indexing**: insert every word of a name so that “bottle” finds “water bottle”.
-- **Top-k caching**: store the best suggestions at each node to bound autocomplete time for short prefixes.
-- **Database integration**: a server with a relational database for shared, durable records.
-- **University authentication**: campus single sign-on so that reports belong to verified accounts.
-- **QR-based item identification**: stickers that link an item to its registered owner.
-- **Secure ownership verification**: private questions or staff confirmation before handover.
+A campus service would first need a shared database so students could see the same reports. University accounts and a staff check could help prevent someone from collecting another person’s item.
+
+Later versions could suggest corrections for small spelling mistakes and search every word of an item name. These features are outside the current prototype.
 
 ## 14. Conclusion
 
-CampusTrace shows that choosing a data structure from the user’s actual query pattern leads to a simple and effective design. A Trie answers prefix queries by walking only the typed characters and exploring one subtree, which makes live autocomplete natural. Storing a set of report IDs at terminal nodes handles duplicate names cleanly, and bottom-up pruning keeps the structure minimal without damaging words that share prefixes. All operations were implemented in JavaScript and C++17 and verified with automated tests. The benchmark confirmed the expected advantage for selective prefixes, growing with dataset size, and also its limits for very short prefixes. The main weaknesses (memory use, typo sensitivity, prefix-only matching and single-device storage) have well-known remedies that form a clear path for future work.
+The pen example shows why we chose a Trie. Three names share one beginning, yet the system can tell four reports apart. Returning both pens removes their IDs while leaving “pencil” and “pendant” searchable.
+
+The timing tests also show a limit. A Trie works well when it can skip most names. A simple list can be faster when the search returns a large part of the data.
 
 ## 15. References
 

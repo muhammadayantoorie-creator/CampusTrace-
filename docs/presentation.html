@@ -65,7 +65,7 @@
 <div class="stage"><div class="deck" id="deck">
 
 <!-- 1 -->
-<section class="slide" data-notes="Good morning. We are Muhammad Ayan, Waqar Ahmed, Muhammad Dawood and Haris Nawaz, and this is CampusTrace, a smart lost-and-found system for our campus. The whole project is built around one non-linear data structure, the Trie, also called a prefix tree. In the next few minutes we will show the problem, explain why we chose a Trie, demonstrate its operations live, and discuss its limits.">
+<section class="slide" data-notes="Ma’am, imagine you lost a pen. Can we find every matching report after typing only three letters? We built CampusTrace to show how a prefix tree answers that question.">
   <div class="kicker">CS210 Data Structures &amp; Algorithms · NUTECH</div>
   <h1>Campus<i>Trace</i></h1>
   <p style="font-size:30px;margin:0 0 6px;color:var(--ink)">Smart Lost &amp; Found System</p>
@@ -76,44 +76,43 @@
 </section>
 
 <!-- 2 -->
-<section class="slide" data-notes="Today, lost items are announced in WhatsApp groups, on notice boards, or written in a register at the admin office. Ask where a student would look for a lost wallet. Searching one group can miss the report in another group or at the front desk.">
+<section class="slide" data-notes="Suppose I lost a blue pen in the library. A student found a black pen in a lab. Both reports say pen. We need a way to find both and tell them apart.">
   <div class="kicker">02 · The real-world problem</div>
-  <h2>Reports are scattered across campus</h2>
+  <h2>Where can I find my lost pen?</h2>
   <div class="cols">
     <ul>
-      <li>Wallets, ID cards, keys, chargers, headphones lost every day</li>
-      <li>Reports scattered in <b>chat groups, notice boards, paper registers</b></li>
-      <li>A single chat search misses reports elsewhere</li>
-      <li>“ID card”, “id-card”, “Id Card”: inconsistent names</li>
-      <li>Checking every entry by hand: effort grows with every report</li>
+      <li>A student loses a blue pen in the library.</li>
+      <li>Someone finds a black pen in a lab.</li>
+      <li>Both reports use the name “pen”.</li>
+      <li>A chat message may miss the owner.</li>
+      <li>How can we find both reports quickly?</li>
     </ul>
-    <div class="card"><div class="big">n</div><p style="margin:8px 0 0">entries to read for <b>every</b> search when the data is an unorganised list.</p></div>
+    <div class="card"><div class="big">2</div><p>reports share the same name. The colour and location help us tell them apart.</p></div>
   </div>
 </section>
 
 <!-- 3 -->
-<section class="slide" data-notes="CampusTrace replaces those channels with one structured system. Every report has a unique ID, name, category, location, date and description. Item names are normalised and indexed in a Trie. As the student types, the Trie suggests matching items, and returned items are removed from the index automatically. Everything runs in the browser, with LocalStorage for persistence.">
+<section class="slide" data-notes="Each report gets its own ID, like a roll number. The tree helps us find the IDs. The dashboard then shows the colour, place and date so we can check which item is ours.">
   <div class="kicker">03 · Proposed solution</div>
-  <h2>Students can search reports by item name</h2>
+  <h2>Each report gets its own ID</h2>
   <div class="cols">
     <ul>
-      <li>Report <b>lost</b> or <b>found</b> items with unique IDs (CT-0001…)</li>
-      <li>Names normalised: lower case, trimmed, single spaces</li>
-      <li>Names indexed in a <b>Trie</b> for live autocomplete</li>
-      <li>Mark returned or delete; the index updates instantly</li>
-      <li>Static website + LocalStorage: no server needed</li>
+      <li>CT-0001 is the lost blue pen.</li>
+      <li>CT-0002 is the black pen someone found.</li>
+      <li>Typing “PEN” works just like typing “pen”.</li>
+      <li>The Trie finds the matching report IDs.</li>
+      <li>The dashboard shows the details for each ID.</li>
     </ul>
     <div class="card">
-      <h3>Flow</h3>
-      <p style="font-size:22px;margin:0">UI → normalise → <b style="color:var(--brand)">Trie</b> → matching IDs → records → results</p>
+      <h3>Try “PEN”</h3><p>We change it to “pen”, follow the letters and collect the IDs. Each ID points to a report.</p>
     </div>
   </div>
 </section>
 
 <!-- 4 -->
-<section class="slide" data-notes="A Trie is a tree in which each edge is one character. The root is empty. Following edges from the root spells a word. A node that ends a stored word is marked as terminal. In our version, the terminal node stores the report IDs. Words that share a beginning share the same nodes; here pen, pencil and pendant all reuse p, e, n. It is non-linear because a node can have many children, forming a hierarchy instead of a sequence.">
+<section class="slide" data-notes="Start at the root and point to p, e and n. That path spells pen. Two IDs end there. Follow c to reach pencil or d to reach pendant. A tree can branch, so it is a non-linear structure.">
   <div class="kicker">04 · Introduction to Trie</div>
-  <h2>How a Trie stores shared prefixes</h2>
+  <h2>Three names share the letters in “pen”</h2>
   <div class="cols">
     <svg viewBox="0 0 520 300" width="560">
       <g stroke="#3a3470" stroke-width="3" fill="none">
@@ -136,156 +135,149 @@
       <text x="250" y="110" fill="#f5b52e" font-size="15" text-anchor="middle">pen ×2</text>
     </svg>
     <ul>
-      <li><b>Root</b>: empty string</li>
-      <li><b>Edge</b>: one character</li>
-      <li><b>Terminal node</b>: end of a word; stores report IDs</li>
-      <li><b>Shared prefix</b>: p → e → n stored once</li>
-      <li><b>Non-linear</b>: one node → many children</li>
+      <li>Root means the starting point.</li>
+      <li>Each step adds one letter.</li>
+      <li>A ring marks a complete name.</li>
+      <li>Two reports end at “pen”.</li>
+      <li>The path splits at c and d.</li>
     </ul>
   </div>
 </section>
 
 <!-- 5 -->
-<section class="slide" data-notes="Why a Trie and not a list or a hash table? Students type the beginning of a name, so we need prefix search. A Trie reaches the prefix in time proportional to its length, not to the number of reports. It gives autocomplete naturally and in alphabetical order. A hash table is great for exact matches but cannot answer what starts with 'wa' without scanning everything. Duplicate names are handled cleanly by storing a set of IDs at the terminal node.">
+<section class="slide" data-notes="An unsorted list checks every name for matches. Our tree follows three letters and skips the phone branch. P is the number of letters typed. O(P) describes reaching that point. Listing results takes more steps.">
   <div class="kicker">05 · Why Trie was selected</div>
   <h2>Why use a Trie for autocomplete?</h2>
   <div class="cols">
     <ul>
-      <li>Reach any prefix in <b>O(P)</b>, independent of the number of reports</li>
-      <li>Autocomplete = walk prefix + DFS subtree</li>
-      <li>Sorted branches give alphabetical results</li>
-      <li>Shared prefixes stored once</li>
-      <li>Duplicates: many IDs on one terminal node</li>
+      <li>Start at the root.</li>
+      <li>Follow p, then e, then n.</li>
+      <li>Skip “phone” because its second letter is h.</li>
+      <li>Collect names under “pen”.</li>
+      <li>Each report has its own ID.</li>
     </ul>
     <div class="card">
-      <h3>Hash table?</h3><p style="font-size:22px">A hash table indexes full names. Finding “wa” requires scanning the keys.</p>
-      <h3>Array / linked list?</h3><p style="font-size:22px;margin:0">Simple, but every search compares against all n names.</p>
+      <h3>Hash table</h3><p style="font-size:22px;margin:0 0 20px">A whole name gives a quick lookup. A prefix alone needs a scan of the keys.</p>
+      <h3>Unsorted list</h3><p style="font-size:22px;margin:0 0 20px">A list is easy to build. To collect all matches, we check every name.</p>
     </div>
   </div>
 </section>
 
 <!-- 6 -->
-<section class="slide" data-notes="Insertion: start at the root and process the name character by character. If a child for that character exists, reuse it; otherwise create a new node. At the end, add the report ID to the node's set. Inserting 'pens' after 'pen' creates only one new node. The time is O(L), where L is the length of the name.">
+<section class="slide" data-notes="Imagine an empty tree. Insert pen once to create three nodes. The second pen adds only an ID. Pencil reuses all three letters and adds c, i and l. L means the length of the name.">
   <div class="kicker">06 · Insertion</div>
-  <h2>Insertion reuses the existing prefix</h2>
+  <h2>What happens when we add a second pen?</h2>
   <div class="cols">
-<pre>INSERT(word, id):
-  node ← root
-  for ch in normalize(word):
-    if ch not in node.children:
-      node.children[ch] ← new node
-    node ← node.children[ch]
-  node.ids.add(id)</pre>
+<pre>INSERT a report
+  Start at the root.
+  For each letter in the name:
+    If the link is missing,
+      create it.
+    Follow that link.
+  Save the ID at the last node.</pre>
     <ul>
-      <li>Time <code>O(L)</code></li>
-      <li>Creates at most L nodes</li>
-      <li>“pens” after “pen” → creates only <b>s</b></li>
-      <li>2nd “pen” report → no new nodes, just a 2nd ID</li>
+      <li>The first pen creates three nodes.</li>
+      <li>The second pen adds one ID.</li>
+      <li>Pencil adds only c, i and l.</li>
+      <li>A name of L letters takes O(L) steps.</li>
     </ul>
   </div>
 </section>
 
 <!-- 7 -->
-<section class="slide" data-notes="Exact search walks the word and checks that the final node is terminal. 'pe' exists as a path but is not a word. Autocomplete walks to the prefix node, then does a depth-first traversal of only that subtree. For 'pen', we get pen with two reports, pencil and pendant, and the phone branch is never touched. The cost is O(P + V + R): prefix length, plus subtree nodes visited, plus report IDs returned.">
+<section class="slide" data-notes="Ask the class to predict the count before revealing it on the website. Exact search checks where a name ends. Autocomplete also looks below that point. Two pen reports plus pencil and pendant give four.">
   <div class="kicker">07 · Search &amp; autocomplete</div>
-  <h2>Autocomplete explores one subtree</h2>
+  <h2>Why does “pen” give two answers or four?</h2>
   <div class="cols">
     <div>
-      <div class="card" style="margin-bottom:18px"><h3>Exact search · <code>O(L)</code></h3><p style="font-size:22px;margin:0">Path must exist <b>and</b> end on a terminal node. “pe” → prefix only.</p></div>
-      <div class="card"><h3>Autocomplete · <code>O(P + V + R)</code></h3><p style="font-size:22px;margin:0">Walk to prefix node, DFS its subtree in sorted order, collect terminals.</p></div>
+      <div class="card" style="margin-bottom:18px"><h3>Exact search finds 2 reports</h3><p style="font-size:22px;margin:0 0 20px">Only the two pens end here. No report ends at “pe”.</p></div>
+      <div class="card"><h3>Autocomplete finds 4 reports</h3><p style="font-size:22px;margin:0 0 20px">Include both pens and continue to pencil and pendant.</p></div>
     </div>
     <div class="card">
-      <h3>“pen” →</h3>
+      <h3>Names starting with “pen”</h3>
       <p style="font-size:24px;margin:0"><span class="tag a">pen ×2</span><span class="tag a">pencil</span><span class="tag a">pendant</span></p>
-      <p style="font-size:20px;margin:16px 0 0">phone, wallet, watch… never visited.</p>
+      <p style="font-size:20px;margin:16px 0 0">“phone” takes a different branch.</p>
     </div>
   </div>
 </section>
 
 <!-- 8 -->
-<section class="slide" data-notes="Deletion removes one report ID, for example when an item is returned. If another report shares the same name, the path stays. Otherwise we walk back up and remove nodes that have no IDs and no children, stopping at the first node still used by another word. Removing both pens deletes nothing, because pencil and pendant still need p-e-n. Deleting pendant removes only d-a-n-t.">
+<section class="slide" data-notes="Return the first pen. One ID remains. Return the second. No pen IDs remain, but pencil and pendant still need the path. Remove pendant next. We can now remove t, n, a and d, stopping at the shared n in pen.">
   <div class="kicker">08 · Deletion</div>
-  <h2>Deletion preserves shared branches</h2>
+  <h2>Which letters can we safely remove?</h2>
   <div class="cols">
-<pre>REMOVE(word, id):
-  node ← walk(word)
-  if node = NULL or id ∉ node.ids:
-    return FALSE
-  node.ids.remove(id)
-  while node ≠ root and node.ids = ∅
-        and node.children = ∅:
-    detach node from parent
-    node ← parent</pre>
+<pre>REMOVE one report
+  Follow the name.
+  If the ID is missing, stop.
+  Remove that ID.
+  Until we reach the root:
+    If IDs or children remain,
+      stop.
+    Remove the empty node.
+    Move to its parent.</pre>
     <ul>
-      <li>Return pen #1 → pen #2 still found</li>
-      <li>Return pen #2 → <b>0 nodes</b> pruned; pencil, pendant remain</li>
-      <li>Delete pendant → prunes <b>d, a, n, t</b> only</li>
-      <li>Time <code>O(L)</code></li>
+      <li>Return one pen. One ID remains.</li>
+      <li>Return both. Pencil and pendant still use “pen”.</li>
+      <li>Delete pendant. Only “dant” disappears.</li>
+      <li>We call this cleanup pruning.</li>
     </ul>
   </div>
 </section>
 
 <!-- 9 -->
-<section class="slide" data-notes="Now the live demonstration. We will switch to the website. First the dashboard: we type 'pen' and show the suggestions and four reports. Then we report a new item, mark one pen as returned and show that the other is still found. Then the visualizer: we run prefix search on 'pen' step by step, and run the scenario that deletes pendant to show pruning.">
+<section class="slide" data-notes="Open the homepage. Click the three search options from left to right. The answers are zero, two and four. Choose Guided demo and run the steps in order. The example uses separate data, so the dashboard stays unchanged.">
   <div class="kicker">09 · Live demonstration</div>
-  <h2>How to find and return a pen</h2>
+  <h2>Try the pen example</h2>
   <div class="cols">
     <ul>
-      <li>Dashboard: type <code>pen</code>, see 4 reports</li>
-      <li>Report a new found item, then search it</li>
-      <li>Mark one pen returned; the other stays</li>
-      <li>Visualizer: step through <code>pen</code></li>
-      <li>Scenario: delete pendant, watch pruning</li>
+      <li>Select Exact “pe” on the homepage.</li>
+      <li>Try Exact “pen”.</li>
+      <li>Choose Starts with “pen”.</li>
+      <li>Open Guided demo and run each step.</li>
+      <li>Check that “pencil” still appears.</li>
     </ul>
-    <div class="card"><h3>Also available</h3><p style="font-size:22px;margin:0">C++17 console version with the same Trie and a built-in self-test: <code>campustrace --selftest</code></p></div>
+    <div class="card"><h3>Expected counts</h3><p style="font-size:22px;margin:0 0 20px">Exact “pe” gives 0. Exact “pen” gives 2. Starts with “pen” gives 4.</p></div>
   </div>
 </section>
 
 <!-- 10 -->
-<section class="slide" data-notes="Here are the complexities. Insert, exact search and delete are O(L); prefix lookup is O(P); autocomplete is O(P + V + R). We measured these results in Node.js v24.15.0. The website lets you repeat the comparison in your browser. See section 11.4 of the project report. In our test, for a long, specific prefix such as 'red water bottle', the Trie was about 7 times faster on 10,000 records and about 18 times faster on 50,000. For the one-letter prefix 'b', which matches about a fifth of all records, the linear scan was about 13 times faster at 50,000 records, because the Trie must traverse a large subtree and collect thousands of results. The size of the matching subtree explains the difference.">
+<section class="slide" data-notes="We timed the same searches on 50,000 sample reports. The long query matched only 115. The letter b matched 10,708, so the tree had many branches to visit. A scan won that test. These are the medians of 21 trials in report section 11.4.">
   <div class="kicker">10 · Complexity &amp; performance</div>
-  <h2>Search time depends on the prefix</h2>
+  <h2>When is a list faster than a Trie?</h2>
   <div class="cols">
-    <table>
-      <tr><th>Operation</th><th>Trie</th><th>Linear list</th></tr>
-      <tr><td>Insert</td><td><code>O(L)</code></td><td><code>O(1)</code></td></tr>
-      <tr><td>Exact search</td><td><code>O(L)</code></td><td><code>O(n·L)</code></td></tr>
-      <tr><td>Prefix lookup</td><td><code>O(P)</code></td><td><code>O(n·P)</code></td></tr>
-      <tr><td>Autocomplete</td><td><code>O(P+V+R)</code></td><td><code>O(n·P)</code></td></tr>
-      <tr><td>Delete</td><td><code>O(L)</code></td><td><code>O(n)</code></td></tr>
-    </table>
-    <div class="card"><h3>50,000 synthetic reports</h3><p style="font-size:22px">For “red water bottle” (115 matches), the Trie was <b>18× faster</b>.</p><p style="font-size:22px">For “b” (10,708 matches), the linear scan was <b>13× faster</b>.</p><p style="font-size:19px">Node.js v24.15.0, median of 21 trials. Both methods returned the same IDs.</p></div>
+    <table><tr><th>Operation</th><th>How the Trie works</th><th>Cost</th></tr><tr><td>Insert</td><td>Add missing letters</td><td>O(L)</td></tr><tr><td>Exact search</td><td>Check the last node</td><td>O(L)</td></tr><tr><td>Prefix</td><td>Follow typed letters</td><td>O(P)</td></tr><tr><td>Autocomplete</td><td>Also list matches</td><td>O(P+V+R)</td></tr><tr><td>Delete</td><td>Remove unused links</td><td>O(L)</td></tr></table>
+    <div class="card"><h3>50,000 synthetic reports</h3><p style="font-size:22px">For “red water bottle” (115 matches), the Trie was <b>18× faster</b>.</p><p style="font-size:22px">For “b” (10,708 matches), the linear scan was <b>13× faster</b>.</p><p style="font-size:19px">L counts name letters, P typed letters, V extra nodes and R report IDs. We used the median of 21 trials in Node.js.</p></div>
   </div>
 </section>
 
 <!-- 11 -->
-<section class="slide" data-notes="The Trie has limits. It uses a lot of memory because every character is a node. It cannot handle typos, and it only matches from the start of a name. LocalStorage is per device with no sharing. Improvements: a radix tree to compress chains, fuzzy search with Levenshtein distance, indexing every word of a name, a real database with university login, QR codes and ownership verification. These are proposals; they are not implemented.">
+<section class="slide" data-notes="Try walet with one l. It misses wallet because the letters must match. Also, storage is local to one browser. A real campus service would need shared records and a way to verify the owner.">
   <div class="kicker">11 · Alternatives &amp; improvements</div>
-  <h2>Current limits and possible improvements</h2>
+  <h2>What would a campus service need?</h2>
   <div class="cols">
     <div class="card"><h3 style="color:var(--bad)">Limitations</h3><ul>
-      <li style="font-size:21px">Memory: one node per character</li>
-      <li style="font-size:21px">No typo tolerance (“walet”)</li>
-      <li style="font-size:21px">Prefix-only (“bottle” ≠ “water bottle”)</li>
-      <li style="font-size:21px">LocalStorage: single device, no sync</li></ul></div>
+      <li style="font-size:21px">Letter nodes take extra memory.</li>
+      <li style="font-size:21px">“walet” misses “wallet”.</li>
+      <li style="font-size:21px">“bottle” misses “water bottle”.</li>
+      <li style="font-size:21px">Reports stay in one browser.</li></ul></div>
     <div class="card"><h3 style="color:var(--amber)">Future work (not implemented)</h3><ul>
-      <li style="font-size:21px">Radix tree compression</li>
-      <li style="font-size:21px">Fuzzy search · Levenshtein distance</li>
-      <li style="font-size:21px">Database + university login</li>
-      <li style="font-size:21px">QR tags · ownership verification</li></ul></div>
+      <li style="font-size:21px">Combine long paths to save space.</li>
+      <li style="font-size:21px">Suggest likely spelling corrections.</li>
+      <li style="font-size:21px">Allow a search by any word.</li>
+      <li style="font-size:21px">Share reports and verify ownership.</li></ul></div>
   </div>
 </section>
 
 <!-- 12 -->
-<section class="slide" data-notes="To conclude: CampusTrace shows a real use for the Trie. It turns scattered announcements into a searchable system where search cost depends on what you type, not on how many items exist. We implemented every main operation, including safe deletion with duplicates, in both JavaScript and C++, tested them, and measured performance honestly. Thank you. We are happy to take questions.">
+<section class="slide" data-notes="The key idea is that we store a shared beginning once, but give each report its own ID. That is why we can return one pen without losing a second pen or a pencil. Thank you, Ma’am. What would you like us to demonstrate?">
   <div class="kicker">12 · Conclusion</div>
-  <h2>Find it before you finish typing</h2>
+  <h2>One shared path can hold several reports</h2>
   <ul style="max-width:1000px">
-    <li>Students can find an item with a partial name</li>
-    <li><b>Trie</b>: insert, exact search, prefix search, autocomplete, safe delete, traversal</li>
-    <li>Duplicates handled with ID sets; pruning keeps shared prefixes</li>
-    <li>JavaScript web app + C++17 console app, both tested</li>
-    <li>A linear scan was faster for broad matches</li>
+    <li>A prefix is the beginning of a name.</li>
+    <li>The Trie stores the path for “pen” once.</li>
+    <li>Two pens share that path and have different IDs.</li>
+    <li>Returning a pen keeps “pencil” searchable.</li>
+    <li>The number of matches affects search time.</li>
   </ul>
   <div style="margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:24px"><p style="margin:0;font-size:36px;font-family:Fraunces,serif;color:var(--ink)">Questions?</p><p style="margin:0;font-size:18px;text-align:right">Submitted to <b>Ms. Attia Shabbir</b><br>NUTECH · Department of Artificial Intelligence</p></div><div class="team-row compact"><div class="tm"><b>Muhammad Ayan</b><span>F25607218</span><em>Trie data structure (JavaScript) and unit tests</em></div><div class="tm"><b>Waqar Ahmed</b><span>F25607259</span><em>C++17 console program and self-tests</em></div><div class="tm"><b>Muhammad Dawood</b><span>F25607260</span><em>Website, dashboard and Trie visualizer</em></div><div class="tm"><b>Haris Nawaz</b><span>F25607227</span><em>Benchmark, complexity analysis, report and presentation</em></div></div>
 </section>

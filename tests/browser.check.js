@@ -83,6 +83,21 @@ const record = (name, ok, detail) => { results.push({ name, ok, detail }); conso
     record('Page loads with 12 demo reports', r.n === 12, `title="${r.title}", reports=${r.n}`);
     record('Trie rebuilt on load, node counter matches', r.nodes === r.trieNodes && r.nodes > 1, `${r.nodes} nodes`);
 
+    r = await evaluate(`return [...document.querySelectorAll('#example-modes button')].map(button => {
+      button.click();
+      return [parseInt(document.querySelector('#example-count').textContent),
+        document.querySelectorAll('.hero-tree .e.lit').length,
+        document.querySelectorAll('.hero-tree .n.lit').length,
+        document.querySelector('.phone-edge').classList.contains('lit')];
+    });`);
+    record('Lesson shows correct report counts and paths', JSON.stringify(r) === '[[0,2,2,false],[2,3,3,false],[4,10,10,false]]', JSON.stringify(r));
+    r = await evaluate(`const panels = [...document.querySelectorAll('#practice details, .code-study')];
+      return panels.length === 12 && panels.every(panel => {
+        const summary = panel.querySelector('summary');
+        summary.click(); const opened = panel.open; summary.click();
+        return opened && !panel.open;
+      });`);
+    record('Six viva answers and six code panels expand and close', r);
     const quickMatches = await evaluate(`document.querySelector('#quick-search input').value=' PEN '; document.querySelector('#quick-search button').click(); return document.querySelectorAll('#report-list .report').length;`);
     r = await evaluate(`${search('pen')} return { cards: document.querySelectorAll('#report-list .report').length, sugg: [...document.querySelectorAll('#suggestions li[data-word]')].map(l=>l.dataset.word), info: document.getElementById('search-info').textContent };`);
     record('Search "pen" shows 4 reports (2 pens, pencil, pendant)', quickMatches === 4 && r.cards === 4, r.info);
@@ -212,13 +227,11 @@ const record = (name, ok, detail) => { results.push({ name, ok, detail }); conso
     await goto(base + 'docs/presentation.html');
     await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false }); await sleep(500);
     await shot('slide-01.png');
-    // same-document hash change fires no load event, so drive it with the keyboard instead
-    await evaluate(`for (let k=0;k<3;k++) document.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight'})); return 1;`);
-    await sleep(500); await shot('slide-04.png');
-    await evaluate(`for (let k=0;k<6;k++) document.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight'})); return 1;`);
-    await sleep(500); await shot('slide-10.png');
-    await evaluate(`for (let k=0;k<2;k++) document.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight'})); return 1;`);
-    await sleep(500); await shot('slide-12.png');
+    for (let slide = 2; slide <= 12; slide++) {
+      await evaluate(`document.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight'})); return 1;`);
+      await sleep(400);
+      await shot('slide-' + String(slide).padStart(2, '0') + '.png');
+    }
   } catch (e) {
     record('Unexpected error during checks', false, e.message);
   }
