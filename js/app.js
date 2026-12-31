@@ -296,7 +296,6 @@
     window.CT.viz = window.CT.initVisualizer();
     initDashboard();
     window.CT.initBenchmark();
-    document.getElementById('year').textContent = new Date().getFullYear();
   });
 
   window.CT.app = { getRecords: () => records, trie };

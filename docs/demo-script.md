@@ -1,5 +1,7 @@
 # CampusTrace — Five-Minute Presentation and Live Demo Script
 
+CS210 Data Structures and Algorithms (DSA) · NUTECH, Department of Artificial Intelligence · Submitted to Ms. Attia Shabbir
+
 **Before you start (2 minutes before your turn)**
 
 1. Open `index.html` through a local server (see README) or the GitHub Pages link.

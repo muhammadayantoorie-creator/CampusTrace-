@@ -165,6 +165,11 @@ const record = (name, ok, detail) => { results.push({ name, ok, detail }); conso
     r = await evaluate(`const d=document.getElementById('deck-frame').contentDocument; const s=[...d.querySelectorAll('.slide')]; return [s[0].textContent, s[11].textContent];`);
     record('Intro & closing slides list all four members', r.every(t => TEAM.every(([n, g]) => t.includes(n) && t.includes(g))));
 
+    // Academic details (as on the reference site)
+    const ACAD = ['National University of Technology', 'Department of Artificial Intelligence', 'CS210', 'Ms. Attia Shabbir'];
+    r = await evaluate(`const d=document.getElementById('deck-frame').contentDocument; return { hero: document.querySelector('.hero').textContent, team: document.querySelector('#team').textContent, foot: document.querySelector('footer').textContent, s1: d.querySelectorAll('.slide')[0].textContent, cls: document.body.textContent.includes('BS-AI 2025 (A)') };`);
+    record('University, department, course & instructor shown (hero, team, footer, slide 1)', ['hero', 'team', 'foot', 's1'].every(k => ACAD.every(a => r[k].includes(a))) && r.cls);
+
     // Links
     r = await evaluate(`const urls=new Set(); document.querySelectorAll('a[href],link[href],script[src],iframe[src]').forEach(e=>{ const u=e.href||e.src; if(u && u.startsWith(location.origin)) urls.add(u.split('#')[0]); }); const bad=[]; for (const u of urls){ const res=await fetch(u); if(!res.ok) bad.push(res.status+' '+u.replace(location.origin,'')); } const anchors=[...document.querySelectorAll('a[href^="#"]')].map(a=>a.getAttribute('href')).filter(h=>h.length>1 && !document.querySelector(h)); return {n: urls.size, bad, anchors};`);
     record('All local links/downloads return 200', r.bad.length === 0, `${r.n} URLs checked${r.bad.length ? '; broken: ' + r.bad.join(', ') : ''}`);

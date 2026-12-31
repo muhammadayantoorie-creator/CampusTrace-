@@ -1,6 +1,6 @@
 # CampusTrace — Viva Questions and Answers
 
-Team: Muhammad Ayan (F25607218), Waqar Ahmed (F25607259), Muhammad Dawood (F25607260), Haris Nawaz (F25607227) · Data Structures and Algorithms (DSA)
+Team: Muhammad Ayan (F25607218), Waqar Ahmed (F25607259), Muhammad Dawood (F25607260), Haris Nawaz (F25607227) · CS210 Data Structures and Algorithms (DSA), NUTECH · Submitted to Ms. Attia Shabbir
 
 Short answers you can say in one or two breaths. L = word length, P = prefix length.
 
