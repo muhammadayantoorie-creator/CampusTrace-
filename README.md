@@ -40,7 +40,9 @@ CampusTrace/
 │   ├── app.js              Dashboard, LocalStorage, site behaviour
 │   ├── visualizer.js       SVG Trie visualizer + demo scenario
 │   └── benchmark.js        Trie vs linear benchmark
-├── assets/favicon.svg
+├── assets/
+│   ├── favicon.svg
+│   └── fonts/                Self-hosted web fonts (OFL 1.1, see LICENSE.md)
 ├── cpp/campustrace.cpp     C++17 console implementation
 ├── docs/
 │   ├── report.md           Academic report (editable)
@@ -61,7 +63,7 @@ CampusTrace/
 
 ## Run locally
 
-The site is fully static. Opening `index.html` directly works in Chrome and Edge. A local server is closer to GitHub Pages:
+The site is fully static. Opening `index.html` directly works in Chrome and Edge. It needs no internet connection: the fonts are stored in `assets/fonts/`. A local server is closer to GitHub Pages:
 
 ```bash
 cd CampusTrace
@@ -110,7 +112,6 @@ All paths are relative, so the site works from a sub-path without changes.
 - Trie memory overhead (one node per character).
 - No typo tolerance and prefix-only matching (“bottle” does not find “water bottle”).
 - LocalStorage is per browser: no multi-user sync and no ownership verification.
-- The presentation is an HTML deck, not a PPTX file. Use the browser’s *Print → Save as PDF* to export it.
 
 ## License
 
