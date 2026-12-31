@@ -184,6 +184,7 @@ const record = (name, ok, detail) => { results.push({ name, ok, detail }); conso
     await evaluate(`document.getElementById('dashboard').scrollIntoView(); ${search('wa')} return 1;`);
     await shot('desktop-dashboard.png');
     await evaluate(`document.getElementById('team').scrollIntoView(); return 1;`); await sleep(300); await shot('desktop-team.png');
+    await evaluate(`document.getElementById('downloads').scrollIntoView(); return 1;`); await sleep(300); await shot('desktop-downloads.png');
     r = await evaluate(`const a=[...document.querySelectorAll('.nav-links a')]; return a.filter(x=>x.getBoundingClientRect().height>40).map(x=>x.textContent);`);
     record('Desktop nav labels stay on one line', r.length === 0, r.join(', '));
     await evaluate(`document.getElementById('theme-toggle').click(); document.getElementById('benchmark').scrollIntoView(); return 1;`);
