@@ -180,7 +180,7 @@ Full pseudocode is in `docs/algorithms.md`.
 ## 8. Implementation
 
 ### 8.1 Technology
-HTML5, CSS3 (custom design system with light and dark themes), vanilla JavaScript, inline SVG, LocalStorage, and C++17. There are no frameworks, no backend and no paid APIs. The only external resource is Google Fonts, and the site falls back to system fonts when offline.
+HTML5, CSS3 (custom design system with light and dark themes), vanilla JavaScript, inline SVG, LocalStorage, and C++17. There are no frameworks, no backend and no paid APIs. The web fonts are stored with the project, so the site needs no internet connection and runs fully offline.
 
 ### 8.2 JavaScript Trie (`js/trie.js`)
 - `TrieNode` with `children: Map`, `ids: Set`, `parent`, `uid`.
@@ -382,7 +382,7 @@ Run with `node tests/browser.check.js` in headless Google Chrome, with the site 
 | No team/course placeholders left | PASS |  |
 | Intro & closing slides list all four members | PASS |  |
 | University, department, course & instructor shown (hero, team, footer, slide 1) | PASS |  |
-| All local links/downloads return 200 | PASS | 16 URLs checked |
+| All local links/downloads return 200 | PASS | 13 URLs checked |
 | All in-page anchors resolve | PASS |  |
 | Desktop nav labels stay on one line | PASS |  |
 | Dark mode toggle | PASS |  |
