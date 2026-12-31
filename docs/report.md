@@ -295,9 +295,6 @@ Setup: seeded synthetic names (e.g. “blue water bottle pro 512”), 3 warm-up 
 - Building the Trie costs about 0.2–0.4 s for 50,000 names, paid once when data is loaded.
 - Numbers vary between runs and machines. The in-browser benchmark lets the examiner reproduce them.
 
-### 11.5 Functional, persistence and browser checks
-See the table in Appendix A, produced by running `tests/browser.check.js`.
-
 ## 12. Limitations
 
 1. **Memory overhead.** Each character is a node object with its own `Map` and `Set`.
@@ -335,58 +332,3 @@ CampusTrace shows that choosing a data structure from the user’s actual query 
 8. MDN Web Docs. *Window: localStorage property*. https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage
 9. MDN Web Docs. *Performance: now() method*. https://developer.mozilla.org/en-US/docs/Web/API/Performance/now
 10. cppreference.com. *std::unique_ptr*. https://en.cppreference.com/w/cpp/memory/unique_ptr
-
----
-
-## Appendix A — Browser test results
-
-Run with `node tests/browser.check.js` in headless Google Chrome, with the site served over HTTP at desktop (1366 px), tablet (768 px) and phone (390 px) widths. Result: **46 of 46 checks passed**.
-
-| Check | Result | Detail |
-|---|---|---|
-| Page loads with 12 demo reports | PASS | title="CampusTrace — Smart Lost & Found System", reports=12 |
-| Trie rebuilt on load, node counter matches | PASS | 61 nodes |
-| Search "pen" shows 4 reports (2 pens, pencil, pendant) | PASS | Trie prefix search “pen”: visited 11 nodes, 4 report(s), 0.100 ms. |
-| Autocomplete suggestions for "pen" | PASS | pen, pencil, pendant |
-| Case/space-insensitive search "  PEN " | PASS | 4 cards |
-| Nonexistent item shows empty state | PASS |  |
-| Empty search lists all active reports | PASS | 12 cards |
-| Filter: found only | PASS | 6 found reports |
-| Report found item → inserted & searchable | PASS | Saved CT-0013. Trie insert created 14 new node(s). |
-| LocalStorage persistence after reload | PASS | 13 reports, "lap" → 1 |
-| Return one pen → other pen still found | PASS | results CT-0002, CT-0003, CT-0004 |
-| Return both pens → pencil & pendant remain | PASS | pencil, pendant |
-| Returned filter shows returned history | PASS | 2 returned |
-| Delete pendant report → record removed, 4 nodes pruned | PASS | 75 → 71 nodes |
-| Reset demo data | PASS | 12 reports |
-| Visualizer draws every real Trie node | PASS | 61 SVG nodes |
-| Visualizer prefix "pen" animation completes with 3 matches | PASS | 14 steps, 11 visited |
-| Visualizer exact search "pe" = not found (prefix only) | PASS |  |
-| Visualizer insert "pens" creates exactly 1 node | PASS | 1 created |
-| Visualizer traversal lists all words | PASS | 62 nodes traversed, 12 stored words listed in alphabetical order |
-| Play / pause / reset controls | PASS | step 0 / 62 |
-| Visualizer: interrupted delete is committed before next op | PASS | 4 nodes pruned; second delete reports “pendant” is not stored |
-| Hidden toast does not overlap the page | PASS | visibility hidden |
-| Scenario: 6 steps run | PASS |  |
-| Scenario: "pen" → pen×2, pencil, pendant | PASS | Prefix “pen” → pen [S-01, S-02]; pencil [S-03]; pendant [S-04] |
-| Scenario: return S-01 → S-02 still found | PASS | Removed S-01 → pruned 0 nodes. Exact search “pen” still finds: S-02. |
-| Scenario: return S-02 → 0 pruned, pencil & pendant remain | PASS | Removed S-02 → pruned 0 nodes (the p-e-n path is still used). “pen” is no longer a word, but prefix “pen” still returns: pencil, pendant. |
-| Scenario: delete pendant → only pencil under "pen" | PASS | pencil |
-| Operation tabs (6) switch panels | PASS |  |
-| Benchmark runs, results identical, chart drawn | PASS | 3 rows, 6 bars |
-| Architecture diagram interactive (7 components) | PASS |  |
-| Presentation: 12 slides, arrow keys, speaker notes | PASS | slide index after → = 1 |
-| Team section: 4 exact members & reg. numbers | PASS | Muhammad Ayan F25607218; Waqar Ahmed F25607259; Muhammad Dawood F25607260; Haris Nawaz F25607227 |
-| Team cards equally sized | PASS | widths 280/280/280/280, heights 219/219/219/219 |
-| Footer lists all four members | PASS |  |
-| No team/course placeholders left | PASS |  |
-| Intro & closing slides list all four members | PASS |  |
-| University, department, course & instructor shown (hero, team, footer, slide 1) | PASS |  |
-| All local links/downloads return 200 | PASS | 13 URLs checked |
-| All in-page anchors resolve | PASS |  |
-| Desktop nav labels stay on one line | PASS |  |
-| Dark mode toggle | PASS |  |
-| No horizontal overflow at 390px | PASS | scrollWidth 390 / viewport 390 |
-| No horizontal overflow at 768px | PASS | scrollWidth 753 / viewport 753 |
-| Mobile menu opens | PASS |  |
-| No JavaScript errors / failed requests in console | PASS |  |
